@@ -1,0 +1,31 @@
+﻿namespace Purintify_Backend.Api.Models
+{
+    public class User
+    {
+        public int Id { get; set; }
+
+        public required string Email { get; set; }
+
+        public required string Username { get; set; }
+
+        public required string PasswordHash { get; set; }
+
+        public required string DisplayName { get; set; }
+
+        public string? ImageUrl { get; set; }
+
+        public Boolean IsActive { get; set; } = true;
+
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
+
+        public ICollection<ProjectMember> ProjectMemberships { get; set; } = new List<ProjectMember>();
+
+        public ICollection<Issue> ReportedIssues { get; set; } = new List<Issue>();
+
+        public ICollection<Issue> AssignedIssues { get; set; } = new List<Issue>();
+
+        public ICollection<Worklog> Worklogs { get; set; } = new List<Worklog>();
+    }
+}
