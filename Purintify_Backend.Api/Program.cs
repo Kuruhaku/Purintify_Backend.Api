@@ -5,8 +5,11 @@ var builder = WebApplication.CreateBuilder(args);
 var connString = "Data Source=Purintify.db";
 builder.Services.AddSqlite<PurintifyContext>(connString);
 
+builder.Services.AddControllers().AddJsonOptions(options =>
+options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter())); ;
+
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
 app.MigrateDb();
+app.MapControllers();
 app.Run();
