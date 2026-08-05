@@ -27,7 +27,7 @@ namespace Purintify_Backend.Api.Endpoints
             }
 
             var issues = await dbContext.issues.Where(i => i.SprintId == activeSprint.Id)
-                .Select(i => new IssueBoard(
+                .Select(i => new IssueBoardDtos(
                     i.Key,
                     i.IssueType,
                     i.Title,
