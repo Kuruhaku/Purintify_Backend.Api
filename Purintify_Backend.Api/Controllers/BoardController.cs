@@ -7,12 +7,20 @@ using Purintify_Backend.Api.Models;
 namespace Purintify_Backend.Api.Endpoints
 {
     [ApiController]
-    [Route("api/Projects/{projectId}/[controller]")]
+    [Route("api/Projects/{projectId}/[Controller]")]
     public class BoardController : Controller 
     {
 
+        [HttpGet]
+        public async Task<IActionResult> GetAllBoard(int projectId, PurintifyContext dbContext)
+        {
+            var board = await dbContext.boards.Where(b => b.ProjcetId == projectId).ToListAsync();
+            return Ok(board);
+        }
+
+
         [HttpGet("{boardId}")]
-        public async Task<IActionResult> GetBoard(int projectId, int boardId, PurintifyContext dbContext)
+        public async Task<IActionResult> GetSpecificBoard(int projectId, int boardId, PurintifyContext dbContext)
         {
             var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjcetId == projectId);
 
@@ -28,6 +36,7 @@ namespace Purintify_Backend.Api.Endpoints
 
             var issues = await dbContext.issues.Where(i => i.SprintId == activeSprint.Id)
                 .Select(i => new IssueBoardDtos(
+                    i.Id,
                     i.Key,
                     i.IssueType,
                     i.Title,
@@ -41,7 +50,7 @@ namespace Purintify_Backend.Api.Endpoints
                     i.StoryPoints,
                     i.StartDate,
                     i.DueDate
-                    )).ToListAsync();
+                )).ToListAsync();
 
             return Ok(issues);
         }

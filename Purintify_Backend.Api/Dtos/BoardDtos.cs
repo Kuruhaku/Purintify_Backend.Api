@@ -3,6 +3,7 @@
 namespace Purintify_Backend.Api.Dtos;
 
 public record IssueBoardDtos(
+    int Id,
     string Key,
     IssueType IssueType,
     string Title,

@@ -7,7 +7,7 @@ using Purintify_Backend.Api.Models;
 namespace Purintify_Backend.Api.Controllers
 {
     [ApiController]
-    [Route("api/Projects/{projectId}/[controller]")]
+    [Route("api/Projects/{projectId}/[Controller]")]
     public class SummaryController : Controller
     {
         [HttpGet("{boardId}")]

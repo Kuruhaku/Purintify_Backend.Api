@@ -1,4 +1,6 @@
-﻿namespace Purintify_Backend.Api.Models
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Purintify_Backend.Api.Models
 {
     public class User
     {
@@ -14,6 +16,8 @@
 
         public string? ImageUrl { get; set; }
 
+        public required string AvatarColor { get; set; } = "#64748B";
+
         public Boolean IsActive { get; set; } = true;
 
         public DateTime CreatedAt { get; set; }
@@ -27,5 +31,8 @@
         public ICollection<Issue> AssignedIssues { get; set; } = new List<Issue>();
 
         public ICollection<Worklog> Worklogs { get; set; } = new List<Worklog>();
+
+        [NotMapped]
+        public string Initials => string.Join("", DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpper(part[0])));
     }
 }
