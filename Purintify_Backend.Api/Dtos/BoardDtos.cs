@@ -7,6 +7,20 @@ public record IssueBoardDtos(
     string Key,
     IssueType IssueType,
     string Title,
+    IssueStatus Status,
+    IssuePriority? Priority,
+    string? Assignee,
+    string Sprint,
+    decimal? StoryPoint,
+    DateTime? StartDate,
+    DateTime? DueDate
+);
+
+public record IssueTaskDtos(
+    int Id,
+    string Key,
+    IssueType IssueType,
+    string Title,
     string? Description,
     IssueStatus Status,
     IssuePriority? Priority,
