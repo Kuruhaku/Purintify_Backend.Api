@@ -2,7 +2,7 @@
 
 public record ProjectDtos(
     int Id,
-    string Key,
+    string ProjectKey,
     string Name,
     List<BoardSummaryDtos> Boards
 );

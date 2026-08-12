@@ -12,7 +12,7 @@ namespace Purintify_Backend.Api.Controllers
     {
         [HttpGet("{boardId}")]
         public async Task<IActionResult> GetSummary(int projectId, int boardId, PurintifyContext dbContext) {
-            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjcetId == projectId);
+            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
 
             if (board == null)
             {

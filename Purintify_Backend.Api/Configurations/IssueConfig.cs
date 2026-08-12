@@ -11,18 +11,18 @@ namespace Purintify_Backend.Api.Configurations
             builder.ToTable("issues");
             builder.HasKey(i => i.Id);
 
-            builder.HasIndex(i => i.Key).IsUnique();
-            builder.Property(i => i.Key).HasMaxLength(30).IsRequired();
+            builder.HasIndex(i => i.IssueKey).IsUnique();
+            builder.Property(i => i.IssueKey).HasMaxLength(30).IsRequired();
             builder.Property(i => i.Title).HasMaxLength(500).IsRequired();
             builder.Property(i => i.StoryPoints).HasColumnType("decimal(5,1)");
 
             builder.Property(i => i.IssueType).HasConversion<string>().HasMaxLength(20);
             builder.Property(i => i.Status).HasConversion<string>().HasMaxLength(20);
             builder.Property(i => i.Priority).HasConversion<string>().HasMaxLength(20);
-            
+
             builder.HasOne(i => i.Project)
                 .WithMany(p => p.Issues)
-                .HasForeignKey(i => i.Id)
+                .HasForeignKey(i => i.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(i => i.Parent)

@@ -11,7 +11,7 @@ namespace Purintify_Backend.Api.Controllers
     {
         [HttpGet("{boardId}")]
         public async Task<IActionResult> GetBoard(int projectId, int boardId, PurintifyContext dbContext) {
-            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjcetId == projectId);
+            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
 
             if (board == null) {
                 return NotFound($"Board {boardId} not found in project {projectId}.");
@@ -29,7 +29,7 @@ namespace Purintify_Backend.Api.Controllers
                 s.Name,
                 s.State,
                 s.Issues.Select(i => new IssuesDtos(
-                    i.Key,
+                    i.IssueKey,
                     i.IssueType,
                     i.Title,
                     i.Status,

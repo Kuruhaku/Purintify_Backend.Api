@@ -15,7 +15,7 @@ namespace Purintify_Backend.Api.Endpoints
         [HttpGet]
         public async Task<IActionResult> GetAllBoard(int projectId, PurintifyContext dbContext)
         {
-            var board = await dbContext.boards.Where(b => b.ProjcetId == projectId).ToListAsync();
+            var board = await dbContext.boards.Where(b => b.ProjectId == projectId).ToListAsync();
             return Ok(board);
         }
 
@@ -23,7 +23,7 @@ namespace Purintify_Backend.Api.Endpoints
         [HttpGet("{boardId}")]
         public async Task<IActionResult> GetSpecificBoard(int projectId, int boardId, PurintifyContext dbContext)
         {
-            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjcetId == projectId);
+            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
 
             if (board == null) { 
                 return NotFound($"Board {boardId} not found in project {projectId}.");
@@ -38,12 +38,13 @@ namespace Purintify_Backend.Api.Endpoints
             var issues = await dbContext.issues.Where(i => i.SprintId == activeSprint.Id)
                 .Select(i => new IssueBoardDtos(
                     i.Id,
-                    i.Key,
+                    i.IssueKey,
                     i.IssueType,
                     i.Title,
                     i.Status,
                     i.Priority,
                     i.Assignee != null ? i.Assignee.DisplayName : null, 
+                    i.Assignee != null ? i.Assignee.AvatarColor : null,
                     activeSprint.Name,
                     i.StoryPoints,
                     i.StartDate,
@@ -56,7 +57,7 @@ namespace Purintify_Backend.Api.Endpoints
         [HttpGet("{boardId}/{issueId}")]
         public async Task<IActionResult> GetSpecificIssue(int projectId, int boardId, int issueId, PurintifyContext dbContext)
         {
-            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjcetId == projectId);
+            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
 
             if (board == null)
             {
@@ -73,7 +74,7 @@ namespace Purintify_Backend.Api.Endpoints
             var issue = await dbContext.issues.Where(i => i.SprintId == activeSprint.Id && i.Id == issueId)
                 .Select(i => new IssueTaskDtos(
                     i.Id,
-                    i.Key,
+                    i.IssueKey,
                     i.IssueType,
                     i.Title,
                     i.Description,
@@ -83,6 +84,14 @@ namespace Purintify_Backend.Api.Endpoints
                     i.Assignee != null ? i.Assignee.DisplayName : null,
                     i.Team != null ? i.Team.Name : null,
                     activeSprint.Name,
+                    i.Children.Select(s => new IssueSubTaskDtos(
+                        s.IssueKey,
+                        s.Title,
+                        s.Status,
+                        s.Priority,
+                        s.Assignee != null ? s.Assignee.DisplayName : null,
+                        s.Assignee != null ? s.Assignee.AvatarColor : null
+                        )).ToList(),
                     i.StoryPoints,
                     i.StartDate,
                     i.DueDate

@@ -15,7 +15,7 @@ namespace Purintify_Backend.Api.Controllers
             var projects = await dbContext.projects.Include(p => p.Boards)
                 .Select(p => new ProjectDtos(
                     p.Id,
-                    p.Key,
+                    p.ProjectKey,
                     p.Name,
                     p.Boards.Select(b => new BoardSummaryDtos(b.Id, b.Name)).ToList()
                 ))

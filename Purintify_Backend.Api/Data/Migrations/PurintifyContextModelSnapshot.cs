@@ -35,12 +35,12 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("ProjcetId")
+                    b.Property<int>("ProjectId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjcetId");
+                    b.HasIndex("ProjectId");
 
                     b.ToTable("boards", (string)null);
                 });
@@ -48,6 +48,7 @@ namespace Purintify_Backend.Api.Data.Migrations
             modelBuilder.Entity("Purintify_Backend.Api.Models.Issue", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("AssigneeId")
@@ -62,14 +63,14 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<DateTime?>("DueDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("IssueKey")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("IssueType")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("ParentId")
@@ -117,10 +118,12 @@ namespace Purintify_Backend.Api.Data.Migrations
 
                     b.HasIndex("AssigneeId");
 
-                    b.HasIndex("Key")
+                    b.HasIndex("IssueKey")
                         .IsUnique();
 
                     b.HasIndex("ParentId");
+
+                    b.HasIndex("ProjectId");
 
                     b.HasIndex("ReporterId");
 
@@ -216,11 +219,6 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("TEXT");
-
                     b.Property<int>("LeadId")
                         .HasColumnType("INTEGER");
 
@@ -232,6 +230,11 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<int>("OwnerId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ProjectKey")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ProjectType")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -241,12 +244,12 @@ namespace Purintify_Backend.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Key")
-                        .IsUnique();
-
                     b.HasIndex("LeadId");
 
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("ProjectKey")
+                        .IsUnique();
 
                     b.ToTable("projects", (string)null);
                 });
@@ -429,7 +432,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                 {
                     b.HasOne("Purintify_Backend.Api.Models.Project", "Project")
                         .WithMany("Boards")
-                        .HasForeignKey("ProjcetId")
+                        .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -443,16 +446,16 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .HasForeignKey("AssigneeId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Purintify_Backend.Api.Models.Project", "Project")
-                        .WithMany("Issues")
-                        .HasForeignKey("Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Purintify_Backend.Api.Models.Issue", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Purintify_Backend.Api.Models.Project", "Project")
+                        .WithMany("Issues")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Purintify_Backend.Api.Models.User", "Reporter")
                         .WithMany("ReportedIssues")

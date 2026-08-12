@@ -11,8 +11,8 @@ namespace Purintify_Backend.Api.Configurations
             builder.ToTable("projects");
             builder.HasKey(p => p.Id);
 
-            builder.HasIndex(p => p.Key).IsUnique();
-            builder.Property(p => p.Key).HasMaxLength(20).IsRequired();
+            builder.HasIndex(p => p.ProjectKey).IsUnique();
+            builder.Property(p => p.ProjectKey).HasMaxLength(20).IsRequired();
             builder.Property(p => p.Name).HasMaxLength(225).IsRequired();
 
             builder.HasOne(p => p.Owner)

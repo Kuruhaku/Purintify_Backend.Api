@@ -10,7 +10,7 @@
 
         public int ProjectId { get; set; }
 
-        public string Key { get; set; } = null!;
+        public string IssueKey { get; set; } = null!;
 
         public IssueType IssueType { get; set; }
 

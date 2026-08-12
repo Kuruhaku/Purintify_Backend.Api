@@ -1,15 +1,17 @@
 ﻿using Purintify_Backend.Api.Models;
+using SQLitePCL;
 
 namespace Purintify_Backend.Api.Dtos;
 
 public record IssueBoardDtos(
     int Id,
-    string Key,
+    string IssueKey,
     IssueType IssueType,
     string Title,
     IssueStatus Status,
     IssuePriority? Priority,
     string? Assignee,
+    string? AvatarColor,
     string Sprint,
     decimal? StoryPoint,
     DateTime? StartDate,
@@ -18,7 +20,7 @@ public record IssueBoardDtos(
 
 public record IssueTaskDtos(
     int Id,
-    string Key,
+    string IssueKey,
     IssueType IssueType,
     string Title,
     string? Description,
@@ -28,7 +30,17 @@ public record IssueTaskDtos(
     string? Assignee,
     string? Team,
     string Sprint,
+    List<IssueSubTaskDtos> SubTasks,
     decimal? StoryPoint,
     DateTime? StartDate,
     DateTime? DueDate
+);
+
+public record IssueSubTaskDtos(
+    string IssueKey,
+    string Title,
+    IssueStatus Status,
+    IssuePriority? Priority,
+    string? Assignee,
+    string? AvatarColor
 );
