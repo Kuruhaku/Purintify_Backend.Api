@@ -6,19 +6,20 @@ public record BacklogDtos(
     int Id,
     string Name,
     string State,
-    List<IssuesDtos> Issues,
+    List<BackIssuesDtos> Issues,
     DateTime? StartDate,
     DateTime? EndDate
 );
 
-public record IssuesDtos(
-   string Key,
+public record BackIssuesDtos(
+   string IssueKey,
    IssueType IssueType,
    string Title,
    IssueStatus Status,
    IssuePriority? Priority, 
    string? Reporter,
    string? Assignee,
+   string? AvatarColor,
    string? Team,
    string Sprint,
    decimal? StoryPoint,

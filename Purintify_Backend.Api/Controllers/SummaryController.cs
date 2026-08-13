@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
@@ -31,6 +32,8 @@ namespace Purintify_Backend.Api.Controllers
             
             var total = issues.Count;
 
+            string[] color = {"#378ADD", "#6FCF97", "#B48CE0", "#8B5CF6"};
+
             var priorityBreakdown = new List<PriorityDtos> {
                 new("None", issues.Count(i => i.Priority == null))
             };
@@ -39,9 +42,10 @@ namespace Purintify_Backend.Api.Controllers
                 .Select(p => new PriorityDtos(p.ToString(), issues.Count(i => i.Priority == p))
             ));
 
-            var statusOverview = issues.GroupBy(i => i.Status).Select(g => new StatusDtos(
+            var statusOverview = issues.GroupBy(i => i.Status).Select((g, index) => new StatusDtos(
                 g.Key.ToString(),
-                total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total)
+                total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total),
+                color[index % color.Length]
             )).ToList();
 
             var workType = issues.GroupBy(i => i.IssueType).Select(g => new WorkTypeDtos(
@@ -52,7 +56,8 @@ namespace Purintify_Backend.Api.Controllers
             var teamWorkLoad = issues.Where(i => i.Assignee != null).GroupBy(i => i.Assignee!.DisplayName)
                 .Select(g => new TeamPercentageDtos(
                     g.Key,
-                    total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total)
+                    total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total),
+                    g.First().Assignee?.AvatarColor
                 )).ToList();
 
             var summary = new ProjectSummaryDtos(priorityBreakdown, statusOverview, workType, teamWorkLoad);

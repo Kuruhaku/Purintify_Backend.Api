@@ -28,7 +28,7 @@ namespace Purintify_Backend.Api.Controllers
                 s.Id,
                 s.Name,
                 s.State,
-                s.Issues.Select(i => new IssuesDtos(
+                s.Issues.Select(i => new BackIssuesDtos(
                     i.IssueKey,
                     i.IssueType,
                     i.Title,
@@ -36,6 +36,7 @@ namespace Purintify_Backend.Api.Controllers
                     i.Priority,
                     i.Reporter != null ? i.Reporter.DisplayName : null,
                     i.Assignee != null ? i.Assignee.DisplayName : null,
+                    i.Assignee != null ? i.Assignee.AvatarColor : null,
                     i.Team != null ? i.Team.Name : null,
                     s.Name,
                     i.StoryPoints,

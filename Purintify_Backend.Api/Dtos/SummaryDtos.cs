@@ -16,7 +16,8 @@ public record PriorityDtos(
 
 public record StatusDtos(
     string Status,
-    int Percentage
+    int Percentage,
+    string Fill
 );
 
 public record WorkTypeDtos(
@@ -26,5 +27,6 @@ public record WorkTypeDtos(
 
 public record TeamPercentageDtos(
     string Name,
-    int Percentage
+    int Percentage,
+    string? Fill
 );
