@@ -1,5 +1,7 @@
 ﻿using Purintify_Backend.Api.Models;
 using SQLitePCL;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace Purintify_Backend.Api.Dtos;
 
@@ -43,4 +45,39 @@ public record IssueSubTaskDtos(
     IssuePriority? Priority,
     string? Assignee,
     string? AvatarColor
+);
+
+public record CreateIssueDtos(
+    IssueType IssueType,
+    int? ParentId,
+    [Required] string Title,
+    string? Description,
+    [Required] IssueStatus Status,
+    IssuePriority? Priority,
+    int ReporterId,
+    int? AssigneeId,
+    int? TeamId,
+    int? StoryPoints,
+    int SprintId,
+    DateTime? StartDate,
+    DateTime? DueDate
+);
+
+public record IssueCreatedDtos(
+    int Id,
+    string IssueKey,
+    IssueType IssueType,
+    int? ParentId,
+    string Title,
+    string? Description,
+    IssueStatus Status,
+    IssuePriority? Priority,
+    int ReporterId,
+    int? AssigneeId,
+    int? TeamId,
+    int? SprintId,
+    decimal? StoryPoints,
+    DateTime? StartDate,
+    DateTime? DueDate,
+    DateTime CreatedAt
 );

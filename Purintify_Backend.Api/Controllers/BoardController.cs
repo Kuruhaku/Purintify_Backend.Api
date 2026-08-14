@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
-using System.Net.NetworkInformation;
 
 namespace Purintify_Backend.Api.Endpoints
 {
@@ -103,6 +102,78 @@ namespace Purintify_Backend.Api.Endpoints
             }
 
             return Ok(issue);
+        }
+
+        [HttpPost("{boardId}")]
+        public async Task<IActionResult> CreateIssue(int projectId, int boardId, CreateIssueDtos newIssue, PurintifyContext dbContext)
+        {
+            var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
+            if (project == null)
+            {
+                return NotFound($"Project {projectId} not found.");
+            }
+
+            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
+            if (board == null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            var lastIssue = await dbContext.issues.Where(i => i.ProjectId == projectId).OrderByDescending(i => i.Id).FirstOrDefaultAsync();
+            int nextNumber = 1;
+            if (lastIssue != null)
+            {
+                var parts = lastIssue.IssueKey.Split('-');
+                if (parts.Length == 2 && int.TryParse(parts[1], out var lastNumber))
+                {
+                    nextNumber = lastNumber + 1;
+                }
+            }
+
+
+            var issue = new Issue
+            {
+                ProjectId = projectId,
+                IssueKey = $"{project.ProjectKey}-{nextNumber}",
+                IssueType = newIssue.IssueType,
+                ParentId = newIssue.ParentId,
+                Title = newIssue.Title,
+                Description = newIssue.Description,
+                Status = newIssue.Status,
+                Priority = newIssue.Priority,
+                ReporterId = newIssue.ReporterId,
+                AssigneeId = newIssue.AssigneeId,
+                TeamId = newIssue.TeamId,
+                StoryPoints = newIssue.StoryPoints,
+                SprintId = newIssue.SprintId,
+                StartDate = newIssue.StartDate,
+                DueDate = newIssue.DueDate,
+                CreatedAt = DateTime.UtcNow
+            };
+
+           dbContext.issues.Add(issue);
+           await dbContext.SaveChangesAsync();
+
+            var response = new IssueCreatedDtos(
+                issue.Id,
+                issue.IssueKey,
+                issue.IssueType,
+                issue.ParentId,
+                issue.Title,
+                issue.Description,
+                issue.Status,
+                issue.Priority,
+                issue.ReporterId,
+                issue.AssigneeId,
+                issue.TeamId,
+                issue.SprintId,
+                issue.StoryPoints,
+                issue.StartDate,
+                issue.DueDate,
+                issue.CreatedAt
+            );
+
+        return CreatedAtAction(nameof(GetSpecificIssue), new { projectId, boardId, issueId = issue.Id }, response);
         }
     }
 }
