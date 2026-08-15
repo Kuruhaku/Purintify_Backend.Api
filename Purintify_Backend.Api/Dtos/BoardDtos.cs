@@ -81,3 +81,19 @@ public record IssueCreatedDtos(
     DateTime? DueDate,
     DateTime CreatedAt
 );
+
+public record UpdateIssueDtos(
+    IssueType IssueType,
+    int? ParentId,
+    string Title,
+    string? Description,
+    IssueStatus Status,
+    IssuePriority? Priority,
+    int ReporterId,
+    int? AssigneeId,
+    int? TeamId,
+    int? SprintId,
+    decimal? StoryPoints,
+    DateTime? StartDate,
+    DateTime? DueDate
+);

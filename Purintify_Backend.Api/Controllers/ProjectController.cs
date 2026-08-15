@@ -22,5 +22,39 @@ namespace Purintify_Backend.Api.Controllers
                 .ToListAsync();
             return Ok(projects);
         }
+
+        [HttpGet("user")]
+        public async Task<IActionResult> GetUsers(PurintifyContext dbContext)
+        {
+            var users = await dbContext.users.Select(u => new AllUsersDtos(
+                u.Id,
+                u.DisplayName,
+                u.AvatarColor
+            )).ToListAsync();
+
+            return Ok(users);
+        }
+
+        [HttpGet("sprint")]
+        public async Task<IActionResult> GetSprints(PurintifyContext dbContext)
+        {
+            var sprints = await dbContext.sprints.Select(s => new AllSprintDtos(
+                s.Id,
+                s.Name
+            )).ToListAsync();
+
+            return Ok(sprints);
+        }
+
+        [HttpGet("team")]
+        public async Task<IActionResult> GetTeams(PurintifyContext dbContext)
+        {
+            var teams = await dbContext.teams.Select(s => new AllSprintDtos(
+                s.Id,
+                s.Name
+            )).ToListAsync();
+
+            return Ok(teams);
+        }
     }
 }

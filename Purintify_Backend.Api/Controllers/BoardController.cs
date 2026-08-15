@@ -175,5 +175,50 @@ namespace Purintify_Backend.Api.Endpoints
 
         return CreatedAtAction(nameof(GetSpecificIssue), new { projectId, boardId, issueId = issue.Id }, response);
         }
+
+        [HttpPut("{boardId}/{issueId}")]
+        public async Task<IActionResult> UpdateSpecificIssue(int projectId, int boardId, int issueId, UpdateIssueDtos updateIssue, PurintifyContext dbContext)
+        {
+            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
+
+            if (board == null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            var activeSprint = await dbContext.sprints.Where(s => s.BoardId == boardId && s.State == "active").FirstOrDefaultAsync();
+
+            if (activeSprint == null)
+            {
+                return NotFound($"No active sprint for board {boardId}");
+            }
+
+            var issue = await dbContext.issues.FirstOrDefaultAsync(i => i.Id == issueId && i.ProjectId == projectId);
+
+            if (issue == null)
+            {
+                return NotFound($"Issue {issueId} not found in project {projectId}.");
+            }
+
+            issue.IssueType = updateIssue.IssueType;
+            issue.ParentId = updateIssue.ParentId;
+            issue.Title = updateIssue.Title;
+            issue.Description = updateIssue.Description;
+            issue.Status = updateIssue.Status;
+            issue.Priority = updateIssue.Priority;
+            issue.ReporterId = updateIssue.ReporterId;
+            issue.AssigneeId = updateIssue.AssigneeId;
+            issue.TeamId = updateIssue.TeamId;
+            issue.SprintId = updateIssue.SprintId;
+            issue.StoryPoints = updateIssue.StoryPoints;
+            issue.StartDate = updateIssue.StartDate;
+            issue.DueDate = updateIssue.DueDate;
+            issue.UpdateAt = DateTime.UtcNow;
+
+            await dbContext.SaveChangesAsync();
+
+            return NoContent();
+        }
+
     }
 }
