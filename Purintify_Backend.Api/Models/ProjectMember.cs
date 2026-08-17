@@ -12,7 +12,7 @@
 
         public int? TeamId { get; set; }
 
-        public DateTime JoinedAt { get; set; }
+        public DateOnly JoinedAt { get; set; }
 
         public Project Project { get; set; } = null!;
 

@@ -34,15 +34,15 @@
 
         public decimal? StoryPoints { get; set; }
 
-        public DateTime? StartDate { get; set; }
+        public DateOnly? StartDate { get; set; }
         
-        public DateTime? DueDate { get; set; }
+        public DateOnly? DueDate { get; set; }
 
-        public DateTime? ResolvedAt { get; set; }
+        public DateOnly? ResolvedAt { get; set; }
 
-        public DateTime CreatedAt { get; set; }
+        public DateOnly CreatedAt { get; set; }
 
-        public DateTime UpdateAt { get; set; }
+        public DateOnly UpdateAt { get; set; }
 
         // Navigastion
         public Project Project { get; set; } = null!;

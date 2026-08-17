@@ -7,8 +7,8 @@ public record BacklogDtos(
     string Name,
     string State,
     List<BackIssuesDtos> Issues,
-    DateTime? StartDate,
-    DateTime? EndDate
+    DateOnly? StartDate,
+    DateOnly? EndDate
 );
 
 public record BackIssuesDtos(
@@ -23,8 +23,8 @@ public record BackIssuesDtos(
    string? Team,
    string Sprint,
    decimal? StoryPoint,
-   DateTime? StartDate,
-   DateTime? DueDate
+   DateOnly? StartDate,
+   DateOnly? DueDate
 );
 
 public record WorkTypePointsDtos();

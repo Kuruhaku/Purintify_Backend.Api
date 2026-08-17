@@ -14,11 +14,11 @@ namespace Purintify_Backend.Api.Models
 
         public string State { get; set; } = null!;
 
-        public DateTime? StartDate { get; set; }
+        public DateOnly? StartDate { get; set; }
 
-        public DateTime? EndDate { get; set; }
+        public DateOnly? EndDate { get; set; }
 
-        public DateTime? CompleteDate { get; set; }
+        public DateOnly? CompleteDate { get; set; }
 
         public Boards Board { get; set; } = null!;
 

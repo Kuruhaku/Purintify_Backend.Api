@@ -20,9 +20,9 @@ namespace Purintify_Backend.Api.Models
 
         public Boolean IsActive { get; set; } = true;
 
-        public DateTime CreatedAt { get; set; }
+        public DateOnly CreatedAt { get; set; }
 
-        public DateTime UpdatedAt { get; set; }
+        public DateOnly UpdatedAt { get; set; }
 
         public ICollection<ProjectMember> ProjectMemberships { get; set; } = new List<ProjectMember>();
 

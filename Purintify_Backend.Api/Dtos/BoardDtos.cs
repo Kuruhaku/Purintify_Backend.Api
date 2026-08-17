@@ -16,8 +16,8 @@ public record IssueBoardDtos(
     string? AvatarColor,
     string Sprint,
     decimal? StoryPoint,
-    DateTime? StartDate,
-    DateTime? DueDate
+    DateOnly? StartDate,
+    DateOnly? DueDate
 );
 
 public record IssueTaskDtos(
@@ -29,13 +29,17 @@ public record IssueTaskDtos(
     IssueStatus Status,
     IssuePriority? Priority,
     string? Reporter,
+    int? ReporterId,
     string? Assignee,
+    int? AssigneeId,
     string? Team,
+    int? TeamId,
     string Sprint,
+    int? SprintId,
     List<IssueSubTaskDtos> SubTasks,
-    decimal? StoryPoint,
-    DateTime? StartDate,
-    DateTime? DueDate
+    decimal? StoryPoints,
+    DateOnly? StartDate,
+    DateOnly? DueDate
 );
 
 public record IssueSubTaskDtos(
@@ -59,8 +63,8 @@ public record CreateIssueDtos(
     int? TeamId,
     int? StoryPoints,
     int SprintId,
-    DateTime? StartDate,
-    DateTime? DueDate
+    DateOnly? StartDate,
+    DateOnly? DueDate
 );
 
 public record IssueCreatedDtos(
@@ -77,9 +81,9 @@ public record IssueCreatedDtos(
     int? TeamId,
     int? SprintId,
     decimal? StoryPoints,
-    DateTime? StartDate,
-    DateTime? DueDate,
-    DateTime CreatedAt
+    DateOnly? StartDate,
+    DateOnly? DueDate,
+    DateOnly CreatedAt
 );
 
 public record UpdateIssueDtos(
@@ -94,6 +98,6 @@ public record UpdateIssueDtos(
     int? TeamId,
     int? SprintId,
     decimal? StoryPoints,
-    DateTime? StartDate,
-    DateTime? DueDate
+    DateOnly? StartDate,
+    DateOnly? DueDate
 );

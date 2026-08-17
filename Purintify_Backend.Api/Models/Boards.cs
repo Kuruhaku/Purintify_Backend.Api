@@ -10,7 +10,7 @@
         
         public string BoardType { get; set; } = null!;
 
-        public DateTime CreatedAt { get; set; }
+        public DateOnly CreatedAt { get; set; }
 
         public Project Project { get; set; } = null!;
 

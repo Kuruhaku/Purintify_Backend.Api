@@ -16,7 +16,7 @@ namespace Purintify_Backend.Api.Models
 
         public string? NewValue { get; set; }
 
-        public DateTime ChangedAt { get; set; }
+        public DateOnly ChangedAt { get; set; }
 
         public Issue Issue { get; set; } = null!;
 

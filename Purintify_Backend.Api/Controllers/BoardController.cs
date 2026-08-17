@@ -29,11 +29,11 @@ namespace Purintify_Backend.Api.Endpoints
             }
 
             var activeSprint = await dbContext.sprints.Where(s => s.BoardId == boardId && s.State == "active").FirstOrDefaultAsync();
-
+            
             if (activeSprint == null) {
                 return NotFound($"No active sprint for board {boardId}");
             }
-
+            
             var issues = await dbContext.issues.Where(i => i.SprintId == activeSprint.Id)
                 .Select(i => new IssueBoardDtos(
                     i.Id,
@@ -80,9 +80,13 @@ namespace Purintify_Backend.Api.Endpoints
                     i.Status,
                     i.Priority,
                     i.Reporter != null ? i.Reporter.DisplayName : null,
+                    i.ReporterId != null? i.Reporter.Id : null,
                     i.Assignee != null ? i.Assignee.DisplayName : null,
+                    i.AssigneeId != null ? i.Assignee.Id : null,
                     i.Team != null ? i.Team.Name : null,
+                    i.Team != null ? i.Team.Id : null,
                     activeSprint.Name,
+                    activeSprint.Id,
                     i.Children.Select(s => new IssueSubTaskDtos(
                         s.IssueKey,
                         s.Title,
@@ -148,7 +152,7 @@ namespace Purintify_Backend.Api.Endpoints
                 SprintId = newIssue.SprintId,
                 StartDate = newIssue.StartDate,
                 DueDate = newIssue.DueDate,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow)
             };
 
            dbContext.issues.Add(issue);
@@ -193,12 +197,15 @@ namespace Purintify_Backend.Api.Endpoints
                 return NotFound($"No active sprint for board {boardId}");
             }
 
+            Console.WriteLine(updateIssue); 
+
             var issue = await dbContext.issues.FirstOrDefaultAsync(i => i.Id == issueId && i.ProjectId == projectId);
 
             if (issue == null)
             {
                 return NotFound($"Issue {issueId} not found in project {projectId}.");
             }
+            // Currently Having a problem when user set it from unassigned.
 
             issue.IssueType = updateIssue.IssueType;
             issue.ParentId = updateIssue.ParentId;
@@ -213,7 +220,7 @@ namespace Purintify_Backend.Api.Endpoints
             issue.StoryPoints = updateIssue.StoryPoints;
             issue.StartDate = updateIssue.StartDate;
             issue.DueDate = updateIssue.DueDate;
-            issue.UpdateAt = DateTime.UtcNow;
+            issue.UpdateAt = DateOnly.FromDateTime(DateTime.UtcNow);
 
             await dbContext.SaveChangesAsync();
 

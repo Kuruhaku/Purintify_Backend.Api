@@ -10,7 +10,7 @@
 
         public int TimeSpent { get; set; }
 
-        public DateTime StartedAt { get; set; }
+        public DateOnly StartedAt { get; set; }
 
         public string? Comment { get; set; }
 
