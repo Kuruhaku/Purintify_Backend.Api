@@ -56,6 +56,7 @@ namespace Purintify_Backend.Api.Controllers
             var teamWorkLoad = issues.Where(i => i.Assignee != null).GroupBy(i => i.Assignee!.DisplayName)
                 .Select(g => new TeamPercentageDtos(
                     g.Key,
+                    g.First().Assignee.Initials,
                     total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total),
                     g.First().Assignee?.AvatarColor
                 )).ToList();

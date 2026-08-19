@@ -94,6 +94,7 @@ namespace Purintify_Backend.Api.Endpoints
                         s.Status,
                         s.Priority,
                         s.Assignee != null ? s.Assignee.DisplayName : null,
+                        s.Assignee != null ? s.Assignee.Initials : null,
                         s.Assignee != null ? s.Assignee.AvatarColor : null
                         )).ToList(),
                     i.StoryPoints,

@@ -48,7 +48,8 @@ public record IssueSubTaskDtos(
     string Title,
     IssueStatus Status,
     IssuePriority? Priority,
-    string? Assignee,
+    string? AssigneeName,
+    string? AssigneeInitials,
     string? AvatarColor
 );
 

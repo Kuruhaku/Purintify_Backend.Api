@@ -27,6 +27,7 @@ public record WorkTypeDtos(
 
 public record TeamPercentageDtos(
     string Name,
+    string Initials,
     int Percentage,
     string? Fill
 );
