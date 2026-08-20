@@ -1,11 +1,10 @@
-﻿using Purintify_Backend.Api.Models;
-using SQLitePCL;
-using System.ComponentModel;
+﻿using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
+using Purintify_Backend.Api.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace Purintify_Backend.Api.Dtos;
 
-public record IssueBoardDtos(
+public record IssueBoardDto(
     int Id,
     string IssueKey,
     IssueType IssueType,
@@ -21,7 +20,7 @@ public record IssueBoardDtos(
     DateOnly? DueDate
 );
 
-public record IssueTaskDtos(
+public record IssueDetailsDto(
     int Id,
     string IssueKey,
     IssueType IssueType,
@@ -37,13 +36,13 @@ public record IssueTaskDtos(
     int? TeamId,
     string Sprint,
     int? SprintId,
-    List<IssueSubTaskDtos> SubTasks,
+    List<IssueSubTaskDto> SubTasks,
     decimal? StoryPoints,
     DateOnly? StartDate,
     DateOnly? DueDate
 );
 
-public record IssueSubTaskDtos(
+public record IssueSubTaskDto(
     string IssueKey,
     string Title,
     IssueStatus Status,
@@ -53,7 +52,7 @@ public record IssueSubTaskDtos(
     string? AvatarColor
 );
 
-public record CreateIssueDtos(
+public record CreateIssueDto(
     IssueType IssueType,
     int? ParentId,
     [Required] string Title,
@@ -69,7 +68,7 @@ public record CreateIssueDtos(
     DateOnly? DueDate
 );
 
-public record IssueCreatedDtos(
+public record ShowIssueDto(
     int Id,
     string IssueKey,
     IssueType IssueType,
@@ -88,7 +87,7 @@ public record IssueCreatedDtos(
     DateOnly CreatedAt
 );
 
-public record UpdateIssueDtos(
+public record UpdateIssueDto(
     IssueType IssueType,
     int? ParentId,
     string Title,
@@ -102,4 +101,22 @@ public record UpdateIssueDtos(
     decimal? StoryPoints,
     DateOnly? StartDate,
     DateOnly? DueDate
+);
+
+public record CreateBoardDto(
+    string BoardType,
+    string Name
+);
+
+public record ShowBoardDto(
+    int Id,
+    string BoardType,
+    string Name,
+    int ProjectId,
+    DateOnly CreatedAt
+);
+
+public record UpdateBoardDto(
+    string BoardType, 
+    string Name
 );
