@@ -17,7 +17,14 @@ namespace Purintify_Backend.Api.Endpoints
         [HttpGet]
         public async Task<IActionResult> GetAllBoard(int projectId, PurintifyContext dbContext)
         {
-            var board = await dbContext.boards.Where(b => b.ProjectId == projectId).ToListAsync();
+            var board = await dbContext.boards.Where(b => b.ProjectId == projectId)
+                .Select(b => new ShowBoardDto(
+                    b.Id,
+                    b.BoardType,
+                    b.Name,
+                    b.ProjectId,
+                    b.CreatedAt
+                )).ToListAsync();
             return Ok(board);
         }
 

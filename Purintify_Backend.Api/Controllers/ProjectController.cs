@@ -100,7 +100,7 @@ namespace Purintify_Backend.Api.Controllers
         }
 
 
-        [HttpGet("user")]
+        [HttpGet("User")]
         public async Task<IActionResult> GetUsers(PurintifyContext dbContext)
         {
             var users = await dbContext.users.Select(u => new AllUsersDtos(
@@ -112,7 +112,7 @@ namespace Purintify_Backend.Api.Controllers
             return Ok(users);
         }
 
-        [HttpGet("sprint")]
+        [HttpGet("Sprint")]
         public async Task<IActionResult> GetSprints(PurintifyContext dbContext)
         {
             var sprints = await dbContext.sprints.Select(s => new AllSprintDtos(
@@ -123,7 +123,7 @@ namespace Purintify_Backend.Api.Controllers
             return Ok(sprints);
         }
 
-        [HttpGet("team")]
+        [HttpGet("Team")]
         public async Task<IActionResult> GetTeams(PurintifyContext dbContext)
         {
             var teams = await dbContext.teams.Select(s => new AllSprintDtos(
