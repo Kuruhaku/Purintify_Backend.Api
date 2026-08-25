@@ -52,6 +52,7 @@ namespace Purintify_Backend.Api.Endpoints
                     i.Title,
                     i.Status,
                     i.Priority,
+                    i.Assignee.Id,
                     i.Assignee != null ? i.Assignee.DisplayName : null,
                     i.Assignee != null ? i.Assignee.Initials : null,
                     i.Assignee != null ? i.Assignee.AvatarColor : null,
