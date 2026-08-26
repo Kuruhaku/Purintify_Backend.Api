@@ -157,6 +157,9 @@ namespace Purintify_Backend.Api.Endpoints
                     i.Team != null ? i.Team.Id : null,
                     activeSprint.Name,
                     activeSprint.Id,
+                    i.ParentId,
+                    i.Parent != null ? i.Parent.IssueKey : null,
+                    i.Parent != null ? i.Parent.Title : null,
                     i.Children.Select(s => new IssueSubTaskDto(
                         s.IssueKey,
                         s.Title,
@@ -276,6 +279,27 @@ namespace Purintify_Backend.Api.Endpoints
             {
                 return NotFound($"Issue {issueId} not found in project {projectId}.");
             }
+
+            if (updateIssue.ParentId.HasValue)
+            {
+                if (updateIssue.ParentId == issueId)
+                    return BadRequest("An issue cannot be its own parent.");
+
+                var parent = await dbContext.issues.FirstOrDefaultAsync(i => i.Id == updateIssue.ParentId);
+                if (parent == null)
+                    return BadRequest("Parent issue not found.");
+
+                bool valid = updateIssue.IssueType switch
+                {
+                    IssueType.Epic => false,
+                    IssueType.Story or IssueType.Task or IssueType.Bug => parent.IssueType == IssueType.Epic,
+                    IssueType.Subtask => parent.IssueType is IssueType.Story or IssueType.Task or IssueType.Bug,
+                    _ => false
+                };
+
+                if (!valid)
+                    return BadRequest($"A {updateIssue.IssueType} cannot have a parent of type {parent.IssueType}.");
+            }
             // Currently Having a problem when user set it from unassigned.
 
             issue.IssueType = updateIssue.IssueType;
@@ -296,6 +320,18 @@ namespace Purintify_Backend.Api.Endpoints
             await dbContext.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        // ParentId form populate and validation. 
+        [HttpGet("Issues")]
+        public async Task<IActionResult> GetIssuesByType(int projectId, [FromQuery] List<IssueType> types, PurintifyContext dbContext)
+        {
+            var issues = await dbContext.issues
+                .Where(i => i.ProjectId == projectId && types.Contains(i.IssueType))
+                .Select(i => new { i.Id, i.IssueKey, i.Title, i.IssueType })
+                .ToListAsync();
+
+            return Ok(issues);
         }
 
     }
