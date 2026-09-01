@@ -41,7 +41,7 @@ namespace Purintify_Backend.Api.Endpoints
             var activeSprint = await dbContext.sprints.Where(s => s.BoardId == boardId && s.State == "active").FirstOrDefaultAsync();
 
             if (activeSprint == null) {
-                return NotFound($"No active sprint for board {boardId}");
+                return Ok($"No active sprint for board {boardId}");
             }
 
             var issues = await dbContext.issues.Where(i => i.SprintId == activeSprint.Id)
@@ -323,11 +323,11 @@ namespace Purintify_Backend.Api.Endpoints
         }
 
         // ParentId form populate and validation. 
-        [HttpGet("Issues")]
-        public async Task<IActionResult> GetIssuesByType(int projectId, [FromQuery] List<IssueType> types, PurintifyContext dbContext)
+        [HttpGet("{boardId}/issues")]
+        public async Task<IActionResult> GetIssuesByType(int projectId, int boardId, [FromQuery] List<IssueType> types, PurintifyContext dbContext)
         {
             var issues = await dbContext.issues
-                .Where(i => i.ProjectId == projectId && types.Contains(i.IssueType))
+                .Where(i => i.ProjectId == projectId && i.Sprint != null && i.Sprint.BoardId == boardId && i.Sprint.State == "active" && types.Contains(i.IssueType))
                 .Select(i => new { i.Id, i.IssueKey, i.Title, i.IssueType })
                 .ToListAsync();
 

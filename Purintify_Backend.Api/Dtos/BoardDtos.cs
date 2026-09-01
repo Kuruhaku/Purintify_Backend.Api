@@ -59,9 +59,9 @@ public record IssueSubTaskDto(
 public record CreateIssueDto(
     IssueType IssueType,
     int? ParentId,
-    [Required] string Title,
+    string Title,
     string? Description,
-    [Required] IssueStatus Status,
+    IssueStatus Status,
     IssuePriority? Priority,
     int ReporterId,
     int? AssigneeId,
