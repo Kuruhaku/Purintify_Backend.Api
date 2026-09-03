@@ -11,7 +11,7 @@ public record IssueBoardDto(
     string Title,
     IssueStatus Status,
     IssuePriority? Priority,
-    int AssigneeId,
+    int? AssigneeId,
     string? AssigneeName,
     string? AssigneeInitials,
     string? AvatarColor,
