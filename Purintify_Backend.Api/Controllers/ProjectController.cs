@@ -112,10 +112,16 @@ namespace Purintify_Backend.Api.Controllers
             return Ok(users);
         }
 
-        [HttpGet("Sprint")]
-        public async Task<IActionResult> GetSprints(PurintifyContext dbContext)
+        [HttpGet("{projectId}/Board/{boardId}/Sprint")]
+        public async Task<IActionResult> GetSprints(int projectId, int boardId, PurintifyContext dbContext)
         {
-            var sprints = await dbContext.sprints.Select(s => new AllSprintDtos(
+            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
+            if (board == null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            var sprints = await dbContext.sprints.Where(s => s.BoardId == boardId).Select(s => new AllSprintDtos(
                 s.Id,
                 s.Name
             )).ToListAsync();
