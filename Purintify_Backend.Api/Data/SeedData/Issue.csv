@@ -1,0 +1,25 @@
+Id	ProjectId	IssueKey	IssueType	ParentId	Title	Description	Status	Priority	ReporterId	AssigneeId	TeamId	SprintId	StoryPoints	StartDate	DueDate	ResolvedAt	CreatedAt	UpdateAt
+1	1	ENG-1	Epic	(null)	User Authentication	Overhaul login and account security	InProgress	High	1	1	1	1	(null)	2026-07-01	2026-08-30	(null)	2026-07-01	2026-07-01
+2	1	ENG-2	Story	1	Login flow	Design and implement the standard login flow	InProgress	High	1	1	1	1	8	2026-07-01	2026-07-15	(null)	2026-07-01	2026-07-01
+3	1	ENG-3	Subtask	2	Design login UI	Create mockups for the login screen	Done	Medium	1	2	1	1	(null)	2026-07-01	2026-07-05	2026-07-05	2026-07-01	2026-07-05
+4	1	ENG-4	Subtask	2	Implement login API	Build /login endpoint with JWT	InProgress	High	1	1	1	1	(null)	2026-07-05	2026-07-12	(null)	2026-07-01	2026-07-01
+5	1	ENG-5	Subtask	2	Write login tests	Unit + integration tests for login	Todo	Medium	1	1	1	1	(null)	2026-07-12	2026-07-15	(null)	2026-07-01	2026-07-01
+6	1	ENG-6	Story	1	Password reset	Allow users to reset a forgotten password	Todo	Medium	1	1	1	1	5	2026-07-15	2026-07-25	(null)	2026-07-01	2026-07-01
+7	1	ENG-7	Subtask	6	Build reset email flow	Send reset link via email	Todo	Medium	1	1	1	1	(null)	2026-07-15	2026-07-20	(null)	2026-07-01	2026-07-01
+8	1	ENG-8	Subtask	6	Add reset token expiry	Expire reset tokens after 1 hour	Todo	Low	1	1	1	1	(null)	2026-07-20	2026-07-25	(null)	2026-07-01	2026-07-01
+9	1	ENG-9	Epic	(null)	Notifications Overhaul	Revamp the notification system end to end	InProgress	High	1	1	1	2	(null)	2026-08-01	2026-09-30	(null)	2026-08-01	2026-08-01
+10	1	ENG-10	Story	9	In-app notification center	Build a UI panel for users to view past notifications	Done	Medium	1	2	1	2	5	2026-08-05	2026-08-20	(null)	2026-08-01	2026-08-26
+11	1	ENG-11	Subtask	10	Design notification center UI	Create mockups for the panel	Todo	Medium	1	2	1	2	(null)	2026-08-05	2026-08-08	(null)	2026-08-01	2026-08-01
+12	1	ENG-12	Subtask	10	Implement notification list API	GET /notifications endpoint with pagination	Todo	Medium	1	2	1	2	(null)	2026-08-08	2026-08-15	(null)	2026-08-01	2026-08-01
+13	1	ENG-13	Task	9	Set up push notification provider	Integrate FCM/APNs for mobile push	Todo	High	1	3	1	2	(null)	2026-08-05	2026-08-15	(null)	2026-08-01	2026-08-01
+14	1	ENG-14	Subtask	13	Configure FCM credentials	Add server key and set up Firebase project	Todo	High	1	3	1	2	(null)	2026-08-05	2026-08-08	(null)	2026-08-01	2026-08-01
+15	1	ENG-15	Subtask	13	Write push notification service	Backend service to dispatch push events	Todo	High	1	3	1	2	(null)	2026-08-08	2026-08-15	(null)	2026-08-01	2026-08-01
+16	1	ENG-16	Bug	9	Duplicate email notifications sent	Users report receiving the same email twice on assignment	Todo	High	2	1	1	2	(null)	2026-08-01	2026-08-10	(null)	2026-08-01	2026-08-01
+17	1	ENG-17	Subtask	16	Reproduce duplicate email issue	Confirm root cause via logs	Todo	High	2	1	1	2	(null)	2026-08-01	2026-08-03	(null)	2026-08-01	2026-08-01
+18	1	ENG-18	Subtask	16	Add idempotency key to email job	Prevent duplicate sends on retry	Todo	High	2	1	1	2	(null)	2026-08-03	2026-08-10	(null)	2026-08-01	2026-08-01
+19	1	ENG-19	Story	9	Set up CI pipeline for backend	Configure GitHub Actions to run tests and build on every PR	InReview	High	3	3	1	2	3	2026-07-01	2026-07-10	(null)	2026-07-01	2026-08-26
+20	1	ENG-20	Task	(null)	Upgrade EF Core to 8.0	Routine dependency upgrade	Todo	Low	3	3	1	2	(null)	2026-08-01	2026-08-05	(null)	2026-08-01	2026-08-01
+21	1	ENG-21	Task	(null)	Notification preferences page	Let users mute specific notification types	InReview	Low	2	2	1	2	(null)	2026-08-01	2026-08-10	(null)	2026-08-01	2026-08-08
+22	1	ENG-22	Task	9	Test	Test	InReview	Lowest	1	1	(null)	2	10	2026-09-06	2026-09-30	(null)	2026-09-03	2026-09-03
+23	2	PUR-1	Bug	(null)	Fix null pointer on empty cart checkout	App crashes when user attempts checkout with an empty cart due to unhandled null reference	InProgress	Highest	2	3	2	3	3	2026-09-18	2026-09-22	(null)	2026-09-03	0001-01-01
+24	1	ENG-23	Epic	(null)	Testing	Testing	Todo	High	1	1	2	3	10	2026-09-03	2026-09-30	(null)	2026-09-03	0001-01-01

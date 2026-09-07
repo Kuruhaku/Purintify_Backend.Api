@@ -1,0 +1,5 @@
+Id	Email	Username	PasswordHash	DisplayName	ImageUrl	IsActive	CreatedAt	UpdatedAt	AvatarColor
+1	ada.reyes@purintify.io	ada.reyes	hash_1	Ada Reyes	(null)	1	2026-07-05	2026-08-03	#EF4444
+2	ben.cruz@purintify.io	ben.cruz	hash_2	Ben Cruz	(null)	1	2026-07-05	2026-08-03	#F97316
+3	chloe.tan@purintify.io	chloe.tan	hash_3	Chloe Tan	(null)	1	2026-07-05	2026-08-03	#EAB308
+4	john.doe@purintify.io	john.doe	AQAAAAIAAYagAAAAEIvuWLpMKxzsfGtMqKH6N3wU+XaHdQhJL5FCZ5NrDxVQ2/kcuBYFcasdeNkS6lmd0w==	John Doe		1	2026-08-18	0001-01-01	#ADD8E6

@@ -21,6 +21,13 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 app.MigrateDb();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<PurintifyContext>();
+    await CsvSeeder.SeedAsync(db, app.Environment.ContentRootPath);
+}
+
 app.MapControllers();
 app.UseCors("AllowFrontend");
 app.Run();
