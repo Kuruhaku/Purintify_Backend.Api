@@ -27,7 +27,6 @@ namespace Purintify_Backend.Api.Controllers
                 return NotFound($"No active sprint for board {boardId}");
             }
 
-            // Checking all issue that is in Active Sprting
             var issues = await dbContext.issues.Where(i => i.SprintId == activeSprint.Id).Include(i => i.Assignee).ToListAsync();
             
             var total = issues.Count;
@@ -63,6 +62,64 @@ namespace Purintify_Backend.Api.Controllers
 
             var summary = new ProjectSummaryDtos(priorityBreakdown, statusOverview, workType, teamWorkLoad);
             return Ok(summary);
+        }
+
+        [HttpGet("{boardId}/issue/{filterType}")]
+        public async Task<IActionResult> GetIssueSummary(int projectId, int boardId, string filterType, [FromQuery] string value, PurintifyContext dbContext)
+        {
+            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
+
+            if (board == null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            var activeSprint = await dbContext.sprints.Where(s => s.BoardId == boardId && s.State == "active").FirstOrDefaultAsync();
+
+            if (activeSprint == null)
+            {
+                return NotFound($"No active sprint for board {boardId}");
+            }
+
+            var query = dbContext.issues.Where(i => i.SprintId == activeSprint.Id).Include(i => i.Assignee).Include(i => i.Reporter).AsQueryable();
+
+            query = filterType.ToLower() switch
+            {
+                "priority" => value == "None"
+                    ? query.Where(i => i.Priority == null)
+                    : query.Where(i => i.Priority.HasValue && i.Priority.Value.ToString() == value),
+
+                "type" => query.Where(i => i.IssueType.ToString() == value),
+
+                "assignee" => value == "Unassigned"
+                    ? query.Where(i => i.Assignee == null)
+                    : query.Where(i => i.Assignee != null && i.Assignee.DisplayName == value),
+
+                _ => query.Where(i => false)
+            };
+
+            var issues = await query.ToListAsync();
+
+            var result = issues.Select(i => new IssueSpecificDto(
+                i.Id, 
+                i.IssueKey,
+                i.Title,
+                i.Priority,
+                i.ReporterId,
+                i.Reporter != null ? i.Reporter.DisplayName : null,
+                i.Reporter != null ? i.Reporter.Initials : null,
+                i.Reporter != null ? i.Reporter.AvatarColor : null,
+                i.AssigneeId,
+                i.Assignee != null ? i.Assignee.DisplayName : null,
+                i.Assignee != null ? i.Assignee.Initials : null,
+                i.Assignee != null ? i.Assignee.AvatarColor : null,
+                i.StartDate,
+                i.DueDate,
+                i.ResolvedAt
+            ));
+
+            return Ok(result);
+
         }
     }
 }

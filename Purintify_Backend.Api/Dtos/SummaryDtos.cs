@@ -31,3 +31,21 @@ public record TeamPercentageDtos(
     int Percentage,
     string? Fill
 );
+
+public record IssueSpecificDto(
+    int Id,
+    string IssueKey,
+    string Title,
+    IssuePriority? Priority,
+    int? ReporterId,
+    string? ReporterName,
+    string? ReporterInitials,
+    string? ReporterColor,
+    int? AssigneeId,
+    string? AssigneeName,
+    string? AssigneeInitials,
+    string? AssigneeColor,
+    DateOnly? StartDate,
+    DateOnly? DueDate,
+    DateOnly? ResolvedAt
+);
