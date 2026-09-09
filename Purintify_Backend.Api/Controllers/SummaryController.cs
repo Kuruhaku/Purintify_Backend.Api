@@ -64,6 +64,7 @@ namespace Purintify_Backend.Api.Controllers
             return Ok(summary);
         }
 
+        //https://localhost:7043/api/Projects/1/Summary/1/issue/priority?value=High
         [HttpGet("{boardId}/issue/{filterType}")]
         public async Task<IActionResult> GetIssueSummary(int projectId, int boardId, string filterType, [FromQuery] string value, PurintifyContext dbContext)
         {
@@ -105,6 +106,8 @@ namespace Purintify_Backend.Api.Controllers
                 i.IssueKey,
                 i.Title,
                 i.Priority,
+                i.Status,
+                i.IssueType,
                 i.ReporterId,
                 i.Reporter != null ? i.Reporter.DisplayName : null,
                 i.Reporter != null ? i.Reporter.Initials : null,

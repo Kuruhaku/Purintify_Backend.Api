@@ -37,6 +37,8 @@ public record IssueSpecificDto(
     string IssueKey,
     string Title,
     IssuePriority? Priority,
+    IssueStatus? Status,
+    IssueType? IssueType,
     int? ReporterId,
     string? ReporterName,
     string? ReporterInitials,
