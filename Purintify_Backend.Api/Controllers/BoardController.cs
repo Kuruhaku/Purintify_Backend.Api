@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Connections.Features;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Connections.Features;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ using Purintify_Backend.Api.Models;
 namespace Purintify_Backend.Api.Endpoints
 {
     [ApiController]
+    [Authorize]
     [Route("api/Projects/{projectId}/[Controller]")]
     public class BoardController : Controller
     {

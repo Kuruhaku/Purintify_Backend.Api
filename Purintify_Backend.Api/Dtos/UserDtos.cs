@@ -3,7 +3,7 @@
 public record CreateUserDtos(
     string Email,
     string Username,
-    string Password,
+    string PasswordHash,
     string DisplayName,
     string ImageUrl,
     string AvatarColor,
@@ -18,4 +18,16 @@ public record DisplayUserDtos(
     string AvatarColor,
     string Initials,
     DateOnly CreatedAt
+);
+
+public record LoginRequestDto(
+    string Email,
+    string PasswordHash
+);
+
+public record SuccessfulLoginDto(
+    int Id, 
+    string Email,
+    string DisplayName,
+    string Token
 );

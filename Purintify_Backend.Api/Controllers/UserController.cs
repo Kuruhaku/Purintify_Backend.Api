@@ -3,15 +3,16 @@ using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
 using Microsoft.AspNetCore.Identity;
-using SQLitePCL;
+using Microsoft.EntityFrameworkCore;
+using Purintify_Backend.Api.Services;
 
 namespace Purintify_Backend.Api.Controllers
 {
     [ApiController]
-    [Route("api/User")]
+    [Route("api/[Controller]")]
     public class UserController : Controller
     {
-        [HttpPost]
+        [HttpPost("register")]
         public async Task<IActionResult> CreateUser(CreateUserDtos newUser, PurintifyContext dbContext)  
         {
             var user = new User
@@ -27,7 +28,7 @@ namespace Purintify_Backend.Api.Controllers
             };
 
             var hasher = new PasswordHasher<User>();
-            user.PasswordHash = hasher.HashPassword(user, newUser.Password);
+            user.PasswordHash = hasher.HashPassword(user, newUser.PasswordHash);
 
             dbContext.users.Add(user);
             await dbContext.SaveChangesAsync();
@@ -43,6 +44,28 @@ namespace Purintify_Backend.Api.Controllers
             );
 
             return CreatedAtAction(nameof(CreateUser), new { id = user.Id}, response);
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> LoginUser(LoginRequestDto request, ITokenService tokenSerivce, PurintifyContext dbContext)
+        {
+            var user = await dbContext.users.FirstOrDefaultAsync(u => u.Email == request.Email);
+
+            if (user is null)
+            {
+                return Unauthorized("Invalid email or passowrd");
+            }
+
+            var hasher = new PasswordHasher<User>();
+            var result = hasher.VerifyHashedPassword(user, user.PasswordHash, request.PasswordHash);
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                return Unauthorized("Invalid email or passowrd");
+            }
+
+            var token = tokenSerivce.GenerateToken(user);
+            return Ok(new SuccessfulLoginDto(user.Id ,user.Email, user.DisplayName, token));
         }
     }
 }
