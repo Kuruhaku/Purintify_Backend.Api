@@ -28,7 +28,7 @@ namespace Purintify_Backend.Api.Controllers
             };
 
             var hasher = new PasswordHasher<User>();
-            user.PasswordHash = hasher.HashPassword(user, newUser.PasswordHash);
+            user.PasswordHash = hasher.HashPassword(user, newUser.Password);
 
             dbContext.users.Add(user);
             await dbContext.SaveChangesAsync();
@@ -57,7 +57,7 @@ namespace Purintify_Backend.Api.Controllers
             }
 
             var hasher = new PasswordHasher<User>();
-            var result = hasher.VerifyHashedPassword(user, user.PasswordHash, request.PasswordHash);
+            var result = hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
 
             if (result == PasswordVerificationResult.Failed)
             {
@@ -65,7 +65,7 @@ namespace Purintify_Backend.Api.Controllers
             }
 
             var token = tokenSerivce.GenerateToken(user);
-            return Ok(new SuccessfulLoginDto(user.Id ,user.Email, user.DisplayName, token));
+            return Ok(new SuccessfulLoginDto(user.Id ,user.Email, user.DisplayName, user.AvatarColor, user.Initials, token));
         }
     }
 }

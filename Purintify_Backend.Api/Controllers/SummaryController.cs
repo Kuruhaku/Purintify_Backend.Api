@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Purintify_Backend.Api.Contexts;
@@ -8,6 +9,7 @@ using Purintify_Backend.Api.Models;
 namespace Purintify_Backend.Api.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/Projects/{projectId}/[Controller]")]
     public class SummaryController : Controller
     {

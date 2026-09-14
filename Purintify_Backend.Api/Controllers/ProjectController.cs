@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
@@ -7,6 +8,7 @@ using Purintify_Backend.Api.Models;
 namespace Purintify_Backend.Api.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[Controller]")]
     public class ProjectController : Controller
     {
