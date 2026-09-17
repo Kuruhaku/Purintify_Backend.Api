@@ -5,7 +5,6 @@ public record CreateUserDtos(
     string Username,
     string Password,
     string DisplayName,
-    string ImageUrl,
     string AvatarColor,
     Boolean IsActive
 );
@@ -14,7 +13,6 @@ public record DisplayUserDtos(
     string Email,
     string Username,
     string DisplayName,
-    string ImageUrl,
     string AvatarColor,
     string Initials,
     DateOnly CreatedAt

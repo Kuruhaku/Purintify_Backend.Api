@@ -21,9 +21,8 @@ namespace Purintify_Backend.Api.Controllers
                 Username = newUser.Username,
                 PasswordHash = "",
                 DisplayName = newUser.DisplayName,
-                ImageUrl = newUser.ImageUrl,
                 AvatarColor = newUser.AvatarColor,
-                IsActive = newUser.IsActive,
+                IsActive = true,
                 CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow)
             };
 
@@ -37,7 +36,6 @@ namespace Purintify_Backend.Api.Controllers
                 user.Email,
                 user.Username,
                 user.DisplayName,
-                user.ImageUrl,
                 user.AvatarColor,
                 user.Initials,
                 user.CreatedAt
