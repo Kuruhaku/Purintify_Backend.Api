@@ -29,5 +29,6 @@ public record SuccessfulLoginDto(
     string DisplayName,
     string AvatarColor,
     string Initials,
+    string Username,
     string Token
 );

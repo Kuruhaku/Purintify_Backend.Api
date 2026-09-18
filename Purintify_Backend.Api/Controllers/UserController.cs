@@ -63,7 +63,7 @@ namespace Purintify_Backend.Api.Controllers
             }
 
             var token = tokenSerivce.GenerateToken(user);
-            return Ok(new SuccessfulLoginDto(user.Id ,user.Email, user.DisplayName, user.AvatarColor, user.Initials, token));
+            return Ok(new SuccessfulLoginDto(user.Id ,user.Email, user.DisplayName, user.AvatarColor, user.Initials, user.Username, token));
         }
     }
 }
