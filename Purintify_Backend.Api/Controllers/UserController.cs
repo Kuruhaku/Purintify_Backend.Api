@@ -5,6 +5,7 @@ using Purintify_Backend.Api.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Purintify_Backend.Api.Services;
+using System.Runtime.InteropServices;
 
 namespace Purintify_Backend.Api.Controllers
 {
@@ -64,6 +65,25 @@ namespace Purintify_Backend.Api.Controllers
 
             var token = tokenSerivce.GenerateToken(user);
             return Ok(new SuccessfulLoginDto(user.Id ,user.Email, user.DisplayName, user.AvatarColor, user.Initials, user.Username, token));
+        }
+
+        [HttpPut("edit")]
+        public async Task<IActionResult> EditUser(UpdateUserDto updateUser, PurintifyContext dbContext)
+        {
+            var user = await dbContext.users.FirstOrDefaultAsync(u => u.Id == updateUser.Id);
+            
+            if (user == null)
+            {
+                return NotFound($"User {updateUser.Id} is not found");
+            }
+
+            user.Username = updateUser.UserName;
+            user.DisplayName = updateUser.DisplayName;
+            user.AvatarColor = updateUser.AvatarColor;
+
+            await dbContext.SaveChangesAsync();
+
+            return NoContent();
         }
     }
 }

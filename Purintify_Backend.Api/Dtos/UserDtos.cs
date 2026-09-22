@@ -9,6 +9,13 @@ public record CreateUserDtos(
     Boolean IsActive
 );
 
+public record UpdateUserDto(
+    int Id,
+    string UserName,
+    string DisplayName,
+    string AvatarColor
+);
+
 public record DisplayUserDtos(
     string Email,
     string Username,
