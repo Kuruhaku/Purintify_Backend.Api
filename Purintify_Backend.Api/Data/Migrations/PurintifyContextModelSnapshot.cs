@@ -27,7 +27,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateOnly>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -45,6 +45,40 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.ToTable("boards", (string)null);
                 });
 
+            modelBuilder.Entity("Purintify_Backend.Api.Models.Comment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AuthorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("IssueId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("isEdited")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("IssueId", "CreatedAt");
+
+                    b.ToTable("comments", (string)null);
+                });
+
             modelBuilder.Entity("Purintify_Backend.Api.Models.Issue", b =>
                 {
                     b.Property<int>("Id")
@@ -54,13 +88,13 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<int?>("AssigneeId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateOnly>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime?>("DueDate")
+                    b.Property<DateOnly?>("DueDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("IssueKey")
@@ -86,13 +120,13 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<int>("ReporterId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime?>("ResolvedAt")
+                    b.Property<DateOnly?>("ResolvedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("SprintId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime?>("StartDate")
+                    b.Property<DateOnly?>("StartDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Status")
@@ -111,7 +145,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("UpdateAt")
+                    b.Property<DateOnly>("UpdateAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -140,7 +174,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("ChangedAt")
+                    b.Property<DateOnly>("ChangedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ChangedById")
@@ -213,7 +247,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateOnly>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
@@ -239,7 +273,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateOnly>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -260,7 +294,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("JoinedAt")
+                    b.Property<DateOnly>("JoinedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ProjectId")
@@ -297,10 +331,10 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<int>("BoardId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime?>("CompleteDate")
+                    b.Property<DateOnly?>("CompleteDate")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime?>("EndDate")
+                    b.Property<DateOnly?>("EndDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Goal")
@@ -311,7 +345,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime?>("StartDate")
+                    b.Property<DateOnly?>("StartDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("State")
@@ -357,7 +391,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateOnly>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("DisplayName")
@@ -379,7 +413,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateOnly>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Username")
@@ -410,7 +444,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<int>("IssueId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("StartedAt")
+                    b.Property<DateOnly>("StartedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("TimeSpent")
@@ -437,6 +471,25 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Purintify_Backend.Api.Models.Comment", b =>
+                {
+                    b.HasOne("Purintify_Backend.Api.Models.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Purintify_Backend.Api.Models.Issue", "Issue")
+                        .WithMany("Comments")
+                        .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Issue");
                 });
 
             modelBuilder.Entity("Purintify_Backend.Api.Models.Issue", b =>
@@ -629,6 +682,8 @@ namespace Purintify_Backend.Api.Data.Migrations
             modelBuilder.Entity("Purintify_Backend.Api.Models.Issue", b =>
                 {
                     b.Navigation("Children");
+
+                    b.Navigation("Comments");
 
                     b.Navigation("History");
 

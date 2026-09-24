@@ -335,6 +335,5 @@ namespace Purintify_Backend.Api.Endpoints
 
             return Ok(issues);
         }
-
     }
 }

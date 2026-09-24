@@ -64,5 +64,7 @@
         public ICollection<IssueHistory> History { get; set; } = new List <IssueHistory>();
 
         public ICollection<Worklog> Worklogs { get; set; } = new List<Worklog>();
+
+        public ICollection<Comment> Comments { get; set; } = new List<Comment>();
     }
 }

@@ -29,6 +29,8 @@ namespace Purintify_Backend.Api.Contexts
         
         public DbSet<Worklog> workllogs => Set<Worklog>();
 
+        public DbSet<Comment> comments => Set<Comment>();
+
         // Apply Model Config
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
