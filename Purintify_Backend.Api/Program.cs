@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.IdentityModel.Tokens.Experimental;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Data;
-using Purintify_Backend.Api.Services;
+using Purintify_Backend.Api.Models;
+using Purintify_Backend.Api.Services.Board;
+using Purintify_Backend.Api.Services.Tokens;
 using Scalar.AspNetCore;
 using System.Text;
 
@@ -11,6 +14,8 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 var connString = "Data Source=Purintify.db";
 builder.Services.AddSqlite<PurintifyContext>(connString);
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IBoardService, BoardService>();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter())); ;

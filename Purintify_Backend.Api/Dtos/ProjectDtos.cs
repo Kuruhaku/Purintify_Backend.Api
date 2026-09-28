@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata;
-
-namespace Purintify_Backend.Api.Dtos;
+﻿namespace Purintify_Backend.Api.Dtos;
 
 public record ProjectDtos(
     int Id,
@@ -14,8 +12,7 @@ public record CreateProjectDto(
     string Name,
     string Description,
     string ProjectType,
-    int LeadId,
-    int OwnerId
+    int LeadId
 );
 
 public record ShowProjectDto(
@@ -32,8 +29,7 @@ public record ShowProjectDto(
 public record UpdateProjectDto(
     string Name,
     string Description,
-    string ProjectType,
-    DateOnly UpdatedAt
+    string ProjectType
 );
 
 public record BoardSummaryDtos(

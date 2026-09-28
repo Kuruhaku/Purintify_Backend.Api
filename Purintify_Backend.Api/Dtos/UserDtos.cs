@@ -5,12 +5,10 @@ public record CreateUserDtos(
     string Username,
     string Password,
     string DisplayName,
-    string AvatarColor,
-    Boolean IsActive
+    string AvatarColor
 );
 
 public record UpdateUserDto(
-    int Id,
     string UserName,
     string DisplayName,
     string AvatarColor

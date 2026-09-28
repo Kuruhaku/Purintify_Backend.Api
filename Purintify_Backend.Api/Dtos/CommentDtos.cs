@@ -9,7 +9,7 @@ public record CommentDto(
     string AuthorColor,
     bool IsEdited,
     DateTime CreatedAt,
-    DateTime UpdateAt
+    DateTime UpdatedAt
 );
 
 public record CreateCommentDto(

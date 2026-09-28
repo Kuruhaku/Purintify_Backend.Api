@@ -4,7 +4,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-namespace Purintify_Backend.Api.Services
+namespace Purintify_Backend.Api.Services.Tokens
 {
     public interface ITokenService
     {

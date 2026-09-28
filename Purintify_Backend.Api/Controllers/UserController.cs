@@ -1,22 +1,36 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Purintify_Backend.Api.Services;
-using System.Runtime.InteropServices;
+using Purintify_Backend.Api.Services.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace Purintify_Backend.Api.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[Controller]")]
-    public class UserController : Controller
+    public class UserController(PurintifyContext dbContext, IPasswordHasher<User> hasher) : ControllerBase
     {
+        [AllowAnonymous]
         [HttpPost("register")]
-        public async Task<IActionResult> CreateUser(CreateUserDtos newUser, PurintifyContext dbContext)  
+        public async Task<IActionResult> CreateUser(CreateUserDtos newUser)  
         {
-            var user = new User
+            if (await dbContext.users.AnyAsync(u => u.Email == newUser.Email))
+            {
+                return Conflict("Email is already registered.");
+            }
+
+            if (await dbContext.users.AnyAsync(u => u.Username == newUser.Username))
+            {
+                return Conflict("Username is already taken.");
+            }
+
+                var user = new User
             {
                 Email = newUser.Email,
                 Username = newUser.Username,
@@ -27,7 +41,6 @@ namespace Purintify_Backend.Api.Controllers
                 CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow)
             };
 
-            var hasher = new PasswordHasher<User>();
             user.PasswordHash = hasher.HashPassword(user, newUser.Password);
 
             dbContext.users.Add(user);
@@ -42,25 +55,18 @@ namespace Purintify_Backend.Api.Controllers
                 user.CreatedAt
             );
 
-            return CreatedAtAction(nameof(CreateUser), new { id = user.Id}, response);
+            return StatusCode(StatusCodes.Status201Created, response);
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
-        public async Task<IActionResult> LoginUser(LoginRequestDto request, ITokenService tokenSerivce, PurintifyContext dbContext)
+        public async Task<IActionResult> LoginUser(LoginRequestDto request, ITokenService tokenSerivce)
         {
-            var user = await dbContext.users.FirstOrDefaultAsync(u => u.Email == request.Email);
+            var user = await dbContext.users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == request.Email);
 
-            if (user is null)
+            if (user is null || !user.IsActive || hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
             {
-                return Unauthorized("Invalid email or passowrd");
-            }
-
-            var hasher = new PasswordHasher<User>();
-            var result = hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
-
-            if (result == PasswordVerificationResult.Failed)
-            {
-                return Unauthorized("Invalid email or passowrd");
+                return Unauthorized("Invalid email or password.");
             }
 
             var token = tokenSerivce.GenerateToken(user);
@@ -70,11 +76,13 @@ namespace Purintify_Backend.Api.Controllers
         [HttpPut("edit")]
         public async Task<IActionResult> EditUser(UpdateUserDto updateUser, PurintifyContext dbContext)
         {
-            var user = await dbContext.users.FirstOrDefaultAsync(u => u.Id == updateUser.Id);
+            var userId = int.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+            var user = await dbContext.users.FirstOrDefaultAsync(u => u.Id == userId);
             
             if (user == null)
             {
-                return NotFound($"User {updateUser.Id} is not found");
+                return NotFound($"User {userId} is not found");
             }
 
             user.Username = updateUser.UserName;

@@ -1,35 +1,33 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
+using Purintify_Backend.Api.Services.Board;
 
 namespace Purintify_Backend.Api.Controllers
 {
     [ApiController]
     [Authorize]
     [Route("api/Projects/{projectId}/[Controller]")]
-    public class SummaryController : Controller
+    public class SummaryController(PurintifyContext dbContext, IBoardService boards) : ControllerBase
     {
         [HttpGet("{boardId}")]
-        public async Task<IActionResult> GetSummary(int projectId, int boardId, PurintifyContext dbContext) {
+        public async Task<IActionResult> GetSummary(int projectId, int boardId) {
             var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
 
-            if (board == null)
+            if (await boards.GetBoardAsync(projectId, boardId) == null)
             {
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
 
-            var activeSprint = await dbContext.sprints.Where(s => s.BoardId == boardId && s.State == "active").FirstOrDefaultAsync();
-
-            if (activeSprint == null)
+            if (await boards.GetActiveSprint(boardId) is not { } sprint)
             {
                 return NotFound($"No active sprint for board {boardId}");
             }
 
-            var issues = await dbContext.issues.Where(i => i.SprintId == activeSprint.Id).Include(i => i.Assignee).ToListAsync();
+            var issues = await dbContext.issues.AsNoTracking().Where(i => i.SprintId == sprint.Id).Include(i => i.Assignee).ToListAsync();
             
             var total = issues.Count;
 
@@ -68,23 +66,19 @@ namespace Purintify_Backend.Api.Controllers
 
         //https://localhost:7043/api/Projects/1/Summary/1/issue/priority?value=High
         [HttpGet("{boardId}/issue/{filterType}")]
-        public async Task<IActionResult> GetIssueSummary(int projectId, int boardId, string filterType, [FromQuery] string value, PurintifyContext dbContext)
+        public async Task<IActionResult> GetIssueSummary(int projectId, int boardId, string filterType, [FromQuery] string value)
         {
-            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
-
-            if (board == null)
+            if (await boards.GetBoardAsync(projectId, boardId) is null)
             {
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
 
-            var activeSprint = await dbContext.sprints.Where(s => s.BoardId == boardId && s.State == "active").FirstOrDefaultAsync();
-
-            if (activeSprint == null)
+            if (await boards.GetActiveSprint(boardId) is not { } sprint)
             {
                 return NotFound($"No active sprint for board {boardId}");
             }
 
-            var query = dbContext.issues.Where(i => i.SprintId == activeSprint.Id).Include(i => i.Assignee).Include(i => i.Reporter).AsQueryable();
+            var query = dbContext.issues.Where(i => i.SprintId == sprint.Id).Include(i => i.Assignee).Include(i => i.Reporter).AsQueryable();
 
             query = filterType.ToLower() switch
             {
