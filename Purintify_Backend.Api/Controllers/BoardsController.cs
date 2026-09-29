@@ -1,24 +1,24 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
 using Purintify_Backend.Api.Services.Board;
-
+using Purintify_Backend.Api.Services.Issues;
 namespace Purintify_Backend.Api.Endpoints
 {
     [ApiController]
     [Authorize]
-    [Route("api/Projects/{projectId}/[Controller]")]
-    public class BoardController(PurintifyContext dbContext, IBoardService boards) : ControllerBase
+    [Route("api/projects/{projectId}/[Controller]")]
+    public class BoardsController(PurintifyContext dbContext, IBoardService boards) : ControllerBase
     {
 
         [HttpGet]
         public async Task<IActionResult> GetAllBoard(int projectId)
         {
-            var result = await dbContext.boards.AsNoTracking()
+            var result = await dbContext.boards
+                .AsNoTracking()
                 .Where(b => b.ProjectId == projectId)
                 .Select(b => new ShowBoardDto(
                     b.Id,
@@ -45,7 +45,8 @@ namespace Purintify_Backend.Api.Endpoints
                 return Ok(Array.Empty<IssueBoardDto>());
             }
 
-            var issues = await dbContext.issues.AsNoTracking()
+            var issues = await dbContext.issues
+                .AsNoTracking()
                 .Where(i => i.SprintId == sprint.Id)
                 .Select(i => new IssueBoardDto(
                     i.Id,
@@ -55,9 +56,9 @@ namespace Purintify_Backend.Api.Endpoints
                     i.Status,
                     i.Priority,
                     i.AssigneeId,
-                    i.Assignee != null ? i.Assignee.DisplayName : null,
-                    i.Assignee != null ? i.Assignee.Initials : null,
-                    i.Assignee != null ? i.Assignee.AvatarColor : null,
+                    i.Assignee!.DisplayName,
+                    i.Assignee!.Initials,
+                    i.Assignee!.AvatarColor,
                     sprint.Name,
                     i.StoryPoints,
                     i.StartDate,
@@ -99,11 +100,11 @@ namespace Purintify_Backend.Api.Endpoints
         }
 
         [HttpPut("{boardId}")]
-        public async Task<IActionResult> UpdateSpecificBoard(int projectId, int boardId, UpdateBoardDto updateBoard, PurintifyContext dbContext)
+        public async Task<IActionResult> UpdateSpecificBoard(int projectId, int boardId, UpdateBoardDto updateBoard)
         {
             var board = await dbContext.boards.FirstOrDefaultAsync(b => b.ProjectId == projectId && b.Id == boardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
@@ -116,7 +117,7 @@ namespace Purintify_Backend.Api.Endpoints
         }
 
         // ISSUE
-        [HttpGet("{boardId}/{issueId}")]
+        [HttpGet("{boardId}/issues/{issueId}")]
         public async Task<IActionResult> GetSpecificIssue(int projectId, int boardId, int issueId)
         {
             if (await boards.GetBoardAsync(projectId, boardId) is null)
@@ -129,7 +130,9 @@ namespace Purintify_Backend.Api.Endpoints
                 return NotFound($"No active sprint for board {boardId}");
             }
 
-            var issue = await dbContext.issues.Where(i => i.SprintId == sprint.Id && i.Id == issueId)
+            var issue = await dbContext.issues
+                .AsNoTracking()
+                .Where(i => i.SprintId == sprint.Id && i.Id == issueId)
                 .Select(i => new IssueDetailsDto(
                     i.Id,
                     i.IssueKey,
@@ -154,9 +157,9 @@ namespace Purintify_Backend.Api.Endpoints
                         s.Title,
                         s.Status,
                         s.Priority,
-                        s.Assignee != null ? s.Assignee.DisplayName : null,
-                        s.Assignee != null ? s.Assignee.Initials : null,
-                        s.Assignee != null ? s.Assignee.AvatarColor : null
+                        s.Assignee!.DisplayName,
+                        s.Assignee!.Initials,
+                        s.Assignee!.AvatarColor 
                         )).ToList(),
                     i.StoryPoints,
                     i.StartDate,
@@ -167,10 +170,11 @@ namespace Purintify_Backend.Api.Endpoints
             return issue is null ? NotFound($"Issue {issueId} not found in board {boardId}.") : Ok(issue);
         }
 
-        [HttpPost("{boardId}")]
-        public async Task<IActionResult> CreateIssue(int projectId, int boardId, CreateIssueDto newIssue, PurintifyContext dbContext)
+        [HttpPost("{boardId}/issues")]
+        public async Task<IActionResult> CreateIssue(int projectId, int boardId, CreateIssueDto newIssue)
         {
             var project = await dbContext.projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId);
+
             if (project is null)
             {
                 return NotFound($"Project {projectId} not found.");
@@ -181,22 +185,13 @@ namespace Purintify_Backend.Api.Endpoints
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
 
-            var lastIssue = await dbContext.issues.Where(i => i.ProjectId == projectId).OrderByDescending(i => i.Id).FirstOrDefaultAsync();
-            int nextNumber = 1;
-            if (lastIssue != null)
-            {
-                var parts = lastIssue.IssueKey.Split('-');
-                if (parts.Length == 2 && int.TryParse(parts[1], out var lastNumber))
-                {
-                    nextNumber = lastNumber + 1;
-                }
-            }
-
-
+            if (await ValidateIssueAsync(projectId, boardId, newIssue.IssueType, newIssue.ParentId, newIssue.SprintId, issueId: null) is { } error)
+                return error;
+     
             var issue = new Issue
             {
                 ProjectId = projectId,
-                IssueKey = $"{project.ProjectKey}-{nextNumber}",
+                IssueKey = await GenerateKeyAsync(project),
                 IssueType = newIssue.IssueType,
                 ParentId = newIssue.ParentId,
                 Title = newIssue.Title,
@@ -238,54 +233,24 @@ namespace Purintify_Backend.Api.Endpoints
         return CreatedAtAction(nameof(GetSpecificIssue), new { projectId, boardId, issueId = issue.Id }, response);
         }
 
-        [HttpPut("{boardId}/{issueId}")]
-        public async Task<IActionResult> UpdateSpecificIssue(int projectId, int boardId, int issueId, UpdateIssueDto updateIssue, PurintifyContext dbContext)
+        [HttpPut("{boardId}/issues/{issueId}")]
+        public async Task<IActionResult> UpdateSpecificIssue(int projectId, int boardId, int issueId, UpdateIssueDto updateIssue)
         {
-            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
-
-            if (board == null)
+            if (await boards.GetBoardAsync(projectId, boardId) is null)
             {
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
 
-            var activeSprint = await dbContext.sprints.Where(s => s.BoardId == boardId && s.State == "active").FirstOrDefaultAsync();
-
-            if (activeSprint == null)
-            {
-                return NotFound($"No active sprint for board {boardId}");
-            }
-
-            Console.WriteLine(updateIssue); 
-
             var issue = await dbContext.issues.FirstOrDefaultAsync(i => i.Id == issueId && i.ProjectId == projectId);
-
-            if (issue == null)
+            if (issue is null)
             {
                 return NotFound($"Issue {issueId} not found in project {projectId}.");
             }
 
-            if (updateIssue.ParentId.HasValue)
-            {
-                if (updateIssue.ParentId == issueId)
-                    return BadRequest("An issue cannot be its own parent.");
-
-                var parent = await dbContext.issues.FirstOrDefaultAsync(i => i.Id == updateIssue.ParentId);
-                if (parent == null)
-                    return BadRequest("Parent issue not found.");
-
-                bool valid = updateIssue.IssueType switch
-                {
-                    IssueType.Epic => false,
-                    IssueType.Story or IssueType.Task or IssueType.Bug => parent.IssueType == IssueType.Epic,
-                    IssueType.Subtask => parent.IssueType is IssueType.Story or IssueType.Task or IssueType.Bug,
-                    _ => false
-                };
-
-                if (!valid)
-                    return BadRequest($"A {updateIssue.IssueType} cannot have a parent of type {parent.IssueType}.");
-            }
+            if (await ValidateIssueAsync(projectId, boardId, updateIssue.IssueType, updateIssue.ParentId, updateIssue.SprintId, issueId) is { } error)
+                return error;
+            
             // Currently Having a problem when user set it from unassigned.
-
             issue.IssueType = updateIssue.IssueType;
             issue.ParentId = updateIssue.ParentId;
             issue.Title = updateIssue.Title;
@@ -302,7 +267,6 @@ namespace Purintify_Backend.Api.Endpoints
             issue.UpdateAt = DateOnly.FromDateTime(DateTime.UtcNow);
 
             await dbContext.SaveChangesAsync();
-
             return NoContent();
         }
 
@@ -316,6 +280,51 @@ namespace Purintify_Backend.Api.Endpoints
                 .ToListAsync();
 
             return Ok(issues);
+        }
+
+        private async Task<IActionResult?> ValidateIssueAsync(int projectId, int boardId, IssueType type, int? parentId, int? sprintId, int? issueId)
+        {
+            if (parentId is int pid)
+            {
+                if (pid == issueId) return BadRequest("An issue cannot be its own parent.");
+
+                var parentType = await dbContext.issues
+                    .AsNoTracking()
+                    .Where(i => i.Id == pid && i.ProjectId == projectId)
+                    .Select(i => (IssueType?)i.IssueType)
+                    .FirstOrDefaultAsync();
+
+                if (parentId is null) return BadRequest("Parent issue not found.");
+
+                if (!IssueRules.IsValidParent(type, parentType.Value)) return BadRequest($"A {type} cannot have a parent of type {parentType}.");
+            }
+
+            if (sprintId is int sid && !await dbContext.sprints.AnyAsync(s => s.Id == sid && s.BoardId == boardId))
+                return BadRequest($"Sprint {sid} does not belong to board {boardId}.");
+
+            return null;
+        }
+
+        private async Task<string> GenerateKeyAsync(Project project)
+        {
+            var lastKey = await dbContext.issues
+                .AsNoTracking()
+                .Where(i => i.ProjectId == project.Id)
+                .OrderByDescending(i => i.Id)
+                .Select(i => i.IssueKey)
+                .FirstOrDefaultAsync();
+
+            var next = 1;
+
+            if (lastKey is not null)
+            {
+                var parts = lastKey.Split('-');
+                if (parts.Length == 2 && int.TryParse(parts[1], out var last))
+                    next = last + 1;
+            }
+
+            return $"{project.ProjectKey}-{next}";
+          
         }
     }
 }

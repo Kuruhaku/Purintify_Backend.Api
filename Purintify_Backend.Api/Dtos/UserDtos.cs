@@ -1,6 +1,12 @@
 ﻿namespace Purintify_Backend.Api.Dtos;
 
-public record CreateUserDtos(
+public record UserSummaryDto(
+    int Id,
+    string DisplayName,
+    string AvatarColor
+);
+
+public record CreateUserDto(
     string Email,
     string Username,
     string Password,
@@ -8,19 +14,19 @@ public record CreateUserDtos(
     string AvatarColor
 );
 
-public record UpdateUserDto(
-    string UserName,
-    string DisplayName,
-    string AvatarColor
-);
-
-public record DisplayUserDtos(
+public record DisplayUserDto(
     string Email,
     string Username,
     string DisplayName,
     string AvatarColor,
     string Initials,
     DateOnly CreatedAt
+);
+
+public record UpdateUserDto(
+    string UserName,
+    string DisplayName,
+    string AvatarColor
 );
 
 public record LoginRequestDto(

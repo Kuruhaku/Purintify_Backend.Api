@@ -27,7 +27,7 @@ namespace Purintify_Backend.Api.Controllers
                 .Where(c => c.IssueId == issueId)
                 .OrderBy(c => c.CreatedAt)
                 .ThenBy(c => c.Id)
-                .Select(c => new CommentDto(
+                .Select(c => new CommentDtos(
                     c.Id,
                     c.Body,
                     c.AuthorId,
@@ -69,7 +69,7 @@ namespace Purintify_Backend.Api.Controllers
             await dbContext.SaveChangesAsync();
             await dbContext.Entry(comment).Reference(c => c.Author).LoadAsync();
 
-            var response = new CommentDto(
+            var response = new CommentDtos(
                 comment.Id,
                 comment.Body,
                 comment.AuthorId,

@@ -1,18 +1,22 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata;
-using Purintify_Backend.Api.Models;
+﻿using Purintify_Backend.Api.Models;
 
 namespace Purintify_Backend.Api.Dtos;
 
-public record BacklogDtos(
+public record SprintSummaryDto(
+    int Id,
+    string Name
+);
+
+public record BacklogDto(
     int Id,
     string Name,
     string State,
-    List<BackIssuesDtos> Issues,
+    List<BackIssuesDto> Issues,
     DateOnly? StartDate,
     DateOnly? EndDate
 );
 
-public record BackIssuesDtos(
+public record BackIssuesDto(
    string IssueKey,
    IssueType IssueType,
    string Title,
@@ -44,5 +48,3 @@ public record ShowSprintDto(
     DateOnly? EndDate,
     DateOnly? CompleteDate
 );
-
-public record WorkTypePointsDtos();

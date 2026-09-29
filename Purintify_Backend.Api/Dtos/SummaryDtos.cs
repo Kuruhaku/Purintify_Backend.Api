@@ -2,30 +2,30 @@
 
 namespace Purintify_Backend.Api.Dtos;
 
-public record ProjectSummaryDtos(
-    List<PriorityDtos> Priority,
-    List<StatusDtos> Status,
-    List<WorkTypeDtos> WorkType,
-    List<TeamPercentageDtos> TeamWorkload
+public record ProjectSummaryDto(
+    List<PriorityDto> Priority,
+    List<StatusDto> Status,
+    List<WorkTypeDto> WorkType,
+    List<TeamPercentageDto> TeamWorkload
 );
 
-public record PriorityDtos(
+public record PriorityDto(
    string Priority,
    int Count
 );
 
-public record StatusDtos(
+public record StatusDto(
     string Status,
     int Percentage,
     string Fill
 );
 
-public record WorkTypeDtos(
+public record WorkTypeDto(
     string Type,
     int Percentage
 );
 
-public record TeamPercentageDtos(
+public record TeamPercentageDto(
     string Name,
     string Initials,
     int Percentage,

@@ -1,6 +1,6 @@
 ﻿namespace Purintify_Backend.Api.Dtos;
 
-public record CommentDto(
+public record CommentDtos(
     int Id,
     string Body, 
     int AuthorId,

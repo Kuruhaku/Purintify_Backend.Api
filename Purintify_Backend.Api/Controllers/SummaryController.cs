@@ -33,34 +33,34 @@ namespace Purintify_Backend.Api.Controllers
 
             string[] color = {"#378ADD", "#6FCF97", "#B48CE0", "#8B5CF6"};
 
-            var priorityBreakdown = new List<PriorityDtos> {
+            var priorityBreakdown = new List<PriorityDto> {
                 new("None", issues.Count(i => i.Priority == null))
             };
 
             priorityBreakdown.AddRange(Enum.GetValues<IssuePriority>()
-                .Select(p => new PriorityDtos(p.ToString(), issues.Count(i => i.Priority == p))
+                .Select(p => new PriorityDto(p.ToString(), issues.Count(i => i.Priority == p))
             ));
 
-            var statusOverview = issues.GroupBy(i => i.Status).Select((g, index) => new StatusDtos(
+            var statusOverview = issues.GroupBy(i => i.Status).Select((g, index) => new StatusDto(
                 g.Key.ToString(),
                 total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total),
                 color[index % color.Length]
             )).ToList();
 
-            var workType = issues.GroupBy(i => i.IssueType).Select(g => new WorkTypeDtos(
+            var workType = issues.GroupBy(i => i.IssueType).Select(g => new WorkTypeDto(
                 g.Key.ToString(),
                 total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total)
              )).ToList();
 
             var teamWorkLoad = issues.Where(i => i.Assignee != null).GroupBy(i => i.Assignee!.DisplayName)
-                .Select(g => new TeamPercentageDtos(
+                .Select(g => new TeamPercentageDto(
                     g.Key,
                     g.First().Assignee.Initials,
                     total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total),
                     g.First().Assignee?.AvatarColor
                 )).ToList();
 
-            var summary = new ProjectSummaryDtos(priorityBreakdown, statusOverview, workType, teamWorkLoad);
+            var summary = new ProjectSummaryDto(priorityBreakdown, statusOverview, workType, teamWorkLoad);
             return Ok(summary);
         }
 

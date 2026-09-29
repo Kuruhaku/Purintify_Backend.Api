@@ -1,10 +1,10 @@
 ﻿namespace Purintify_Backend.Api.Dtos;
 
-public record ProjectDtos(
+public record ProjectDto(
     int Id,
     string ProjectKey,
     string Name,
-    List<BoardSummaryDtos> Boards
+    List<BoardSummaryDto> Boards
 );
 
 public record CreateProjectDto(
@@ -32,23 +32,7 @@ public record UpdateProjectDto(
     string ProjectType
 );
 
-public record BoardSummaryDtos(
+public record BoardSummaryDto(
     int Id,
-    string Name
-);
-
-public record AllUsersDtos(
-    int Id,
-    string DisplayName,
-    string AvatarColor
-);
-
-public record AllSprintDtos(
-    int Id,
-    string Name
-);
-
-public record AllTeamDtos(
-    int Id, 
     string Name
 );

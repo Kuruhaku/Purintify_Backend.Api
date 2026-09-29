@@ -13,12 +13,25 @@ namespace Purintify_Backend.Api.Controllers
 {
     [ApiController]
     [Authorize]
-    [Route("api/[Controller]")]
+    [Route("api/[controller]")]
     public class UserController(PurintifyContext dbContext, IPasswordHasher<User> hasher) : ControllerBase
     {
+        [HttpGet]
+        public async Task<IActionResult> GetUsers()
+        {
+            var users = await dbContext.users.AsNoTracking()
+            .Select(u => new UserSummaryDto(
+                u.Id,
+                u.DisplayName,
+                u.AvatarColor
+            )).ToListAsync();
+
+            return users is null ? NotFound("No users present in the database") : Ok(users);
+        }
+
         [AllowAnonymous]
         [HttpPost("register")]
-        public async Task<IActionResult> CreateUser(CreateUserDtos newUser)  
+        public async Task<IActionResult> CreateUser(CreateUserDto newUser)  
         {
             if (await dbContext.users.AnyAsync(u => u.Email == newUser.Email))
             {
@@ -46,7 +59,7 @@ namespace Purintify_Backend.Api.Controllers
             dbContext.users.Add(user);
             await dbContext.SaveChangesAsync();
 
-            var response = new DisplayUserDtos(
+            var response = new DisplayUserDto(
                 user.Email,
                 user.Username,
                 user.DisplayName,
