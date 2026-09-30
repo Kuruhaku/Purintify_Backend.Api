@@ -19,41 +19,62 @@ namespace Purintify_Backend.Api.Controllers
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
 
-            var sprint = await dbContext.sprints
+            var raw = await dbContext.sprints
                 .AsNoTracking()
                 .Where(s => s.BoardId == boardId)
-                .Select(s => new BacklogDto(
+                .Select(s => new
+                {
                     s.Id,
                     s.Name,
                     s.State,
-                    s.Issues.Select(i => new BackIssuesDto(
+                    s.StartDate,
+                    s.EndDate,
+                    Issues = s.Issues.Select(i => new
+                    {
                         i.IssueKey,
                         i.IssueType,
                         i.Title,
                         i.Status,
                         i.Priority,
-                        i.Assignee!.DisplayName,
-                        i.Assignee!.Initials,
-                        i.Assignee!.AvatarColor,
-                        i.Team != null ? i.Team.Name : null,
-                         s.Name,
+                        AssigneeName = i.Assignee != null ? i.Assignee.DisplayName : null,
+                        AssigneeInitials = i.Assignee != null ? i.Assignee.Initials : null,
+                        AssigneeColor = i.Assignee != null ? i.Assignee.AvatarColor : null,
+                        Team = i.Team != null ? i.Team.Name : null,
                         i.StoryPoints,
                         i.StartDate,
                         i.DueDate
-                    )).ToList(),
-                    s.StartDate,
-                    s.EndDate
-                )).ToListAsync();
+                    }).ToList()
+                })
+                .ToListAsync();
+            
+            var sprints = raw.Select(s => new BacklogDto(
+                s.Id, 
+                s.Name, 
+                s.State,
+                s.Issues.Select(i => new BacklogIssueDto(
+                    i.IssueKey, 
+                    i.IssueType, 
+                    i.Title, 
+                    i.Status, 
+                    i.Priority,
+                    i.AssigneeName, 
+                    i.AssigneeInitials, 
+                    i.AssigneeColor,
+                    i.Team, 
+                    s.Name, 
+                    i.StoryPoints, 
+                    i.StartDate, 
+                    i.DueDate)).ToList(),
+                s.StartDate, 
+                s.EndDate)).ToList();
 
-
-            return Ok(sprint);
+            return Ok(sprints);
         }
 
         [HttpGet("sprints")]
         public async Task<IActionResult> GetSprints(int projectId, int boardId)
         {
-            if (await boards.GetBoardAsync(projectId, boardId) is null)
-            {
+            if (await boards.GetBoardAsync(projectId, boardId) is null) {
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
 
@@ -69,7 +90,7 @@ namespace Purintify_Backend.Api.Controllers
         }
 
         [HttpGet("sprints/{sprintId}")]
-        public async Task<IActionResult> GetSpecificSprint(int projectId, int boardId, int sprintId, PurintifyContext dbContext)
+        public async Task<IActionResult> GetSpecificSprint(int projectId, int boardId, int sprintId)
         {
             if (await boards.GetBoardAsync(projectId, boardId) is null)
             {
@@ -96,16 +117,14 @@ namespace Purintify_Backend.Api.Controllers
         }
 
         [HttpPost("sprints")]
-        public async Task<IActionResult> CreateSprint(int projectId, int boardId, CreateSprintDto newSprint, PurintifyContext dbContext)
+        public async Task<IActionResult> CreateSprint(int projectId, int boardId, CreateSprintDto newSprint)
         {
             var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
-            if (project == null)
-            {
+            if (project == null) {
                 return NotFound($"Project {projectId} not found.");
             }
 
-            if (await boards.GetBoardAsync(projectId, boardId) is null)
-            {
+            if (await boards.GetBoardAsync(projectId, boardId) is null) {
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
 

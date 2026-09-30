@@ -4,26 +4,24 @@ using Microsoft.EntityFrameworkCore;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
+using Purintify_Backend.Api.Services.Extension;
 
 namespace Purintify_Backend.Api.Controllers
 {
     [ApiController]
     [Authorize]
-    [Route("api/Projects/{projectId}/Board/{boardId}/{issueId}/Comments")]
-    public class CommentController : Controller
+    [Route("api/projects/{projectId}/boards/{boardId}/issues/{issueId}/comments")]
+    public class CommentController(PurintifyContext dbContext) : ControllerBase
     {
         [HttpGet]
-        public async Task<IActionResult> GetComments(int projectId, int boardId, int issueId, PurintifyContext dbContext)
+        public async Task<IActionResult> GetComments(int projectId, int boardId, int issueId)
         {
-            var hasIssue = await dbContext.issues.AnyAsync(i => i.Id == issueId && i.ProjectId == projectId);
-
-            if (!hasIssue) {
+            if (!await dbContext.issues.AnyAsync(i => i.Id == issueId && i.ProjectId == projectId)) {
                 return NotFound($"Issue {issueId} not found in project {projectId}.");
             }
 
             var comments = await dbContext.comments
+                .AsNoTracking()
                 .Where(c => c.IssueId == issueId)
                 .OrderBy(c => c.CreatedAt)
                 .ThenBy(c => c.Id)
@@ -44,21 +42,16 @@ namespace Purintify_Backend.Api.Controllers
 
 
         [HttpPost] 
-        public async Task<IActionResult> CreateComment(int projectId, int boardId, int issueId, CreateCommentDto newComment, PurintifyContext dbContext)
+        public async Task<IActionResult> CreateComment(int projectId, int boardId, int issueId, CreateCommentDto newComment)
         {
-            var hasIssue = await dbContext.issues.AnyAsync(i => i.Id == issueId && i.ProjectId == projectId);
-
-            if (!hasIssue)
-            {
+            if (!await dbContext.issues.AnyAsync(i => i.Id == issueId && i.ProjectId == projectId)) {
                 return NotFound($"Issue {issueId} not found in project {projectId}.");
             }
-
-            var authorId = int.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
             var comment = new Comment
             {
                 IssueId = issueId,
-                AuthorId = authorId,
+                AuthorId = User.GetUserId(),
                 Body = newComment.Body,
                 isEdited = false,
                 CreatedAt = DateTime.UtcNow,
@@ -85,17 +78,13 @@ namespace Purintify_Backend.Api.Controllers
         }
 
         [HttpPut("{commentId}")]
-        public async Task<IActionResult> UpdateComment(int projectId, int boardId, int issueId, int commentId, UpdateCommentDto updateComment, PurintifyContext dbContext)
+        public async Task<IActionResult> UpdateComment(int projectId, int boardId, int issueId, int commentId, UpdateCommentDto updateComment)
         {
             var comment = await dbContext.comments.FirstOrDefaultAsync(c => c.Id == commentId && c.IssueId == issueId);
-
-            if (comment == null)
-            {
+            if (comment is null)
                 return NotFound($"Comment {commentId} not found on issue {issueId}.");
-            }
 
-            var authorId = int.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
-            if (comment.AuthorId != authorId)
+            if (comment.AuthorId != User.GetUserId())
             {
                 return Forbid();
             }

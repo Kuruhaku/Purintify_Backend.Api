@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 using Microsoft.EntityFrameworkCore;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
@@ -10,10 +11,18 @@ namespace Purintify_Backend.Api.Controllers
 {
     [ApiController]
     [Authorize]
-    [Route("api/Projects/{projectId}/[Controller]")]
+    [Route("api/projects/{projectId}/boards/{boardId}/[controller]")]
     public class SummaryController(PurintifyContext dbContext, IBoardService boards) : ControllerBase
     {
-        [HttpGet("{boardId}")]
+        private static readonly Dictionary<string, string> StatusColors = new()
+        {
+            ["ToDo"] = "#378ADD",
+            ["InProgress"] = "#6FCF97",
+            ["Done"] = "#B48CE0",
+        };
+        private const string defaultColor = "#8B5CF6";
+
+        [HttpGet]
         public async Task<IActionResult> GetSummary(int projectId, int boardId) {
             var board = await dbContext.boards.FirstOrDefaultAsync(b => b.Id == boardId && b.ProjectId == projectId);
 
@@ -27,45 +36,69 @@ namespace Purintify_Backend.Api.Controllers
                 return NotFound($"No active sprint for board {boardId}");
             }
 
-            var issues = await dbContext.issues.AsNoTracking().Where(i => i.SprintId == sprint.Id).Include(i => i.Assignee).ToListAsync();
-            
-            var total = issues.Count;
+            var issues = dbContext.issues.AsNoTracking().Where(i => i.SprintId == sprint.Id);
 
-            string[] color = {"#378ADD", "#6FCF97", "#B48CE0", "#8B5CF6"};
+            var total = await issues.CountAsync();
 
-            var priorityBreakdown = new List<PriorityDto> {
-                new("None", issues.Count(i => i.Priority == null))
-            };
+            int Pct(int count) => total == 0 ? 0 : (int)Math.Round(count * 100.0 / total);
+
+            var priorityGroups = await issues
+                .GroupBy(i => i.Priority)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            var noPriorityCount = priorityGroups.FirstOrDefault(x => x.Key is null)?.Count ?? 0;
+
+            var priorityCounts = priorityGroups
+                .Where(x => x.Key is not null)
+                .ToDictionary(x => x.Key!.Value, x => x.Count);
+
+            var priorityBreakdown = new List<PriorityDto> { new("None", noPriorityCount) };
 
             priorityBreakdown.AddRange(Enum.GetValues<IssuePriority>()
-                .Select(p => new PriorityDto(p.ToString(), issues.Count(i => i.Priority == p))
-            ));
+                .Select(p => new PriorityDto(p.ToString(), priorityCounts.GetValueOrDefault(p))));
 
-            var statusOverview = issues.GroupBy(i => i.Status).Select((g, index) => new StatusDto(
-                g.Key.ToString(),
-                total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total),
-                color[index % color.Length]
-            )).ToList();
+            var statusOverview = (await issues
+                .GroupBy(i => i.Status)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .ToListAsync())
+                .Select(x => new StatusDto(
+                    x.Key.ToString(), Pct(x.Count),
+                    StatusColors.GetValueOrDefault(x.Key.ToString(), defaultColor)))
+                .ToList();
 
-            var workType = issues.GroupBy(i => i.IssueType).Select(g => new WorkTypeDto(
-                g.Key.ToString(),
-                total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total)
-             )).ToList();
+            var workType = (await issues
+               .GroupBy(i => i.Status)
+               .Select(g => new { g.Key, Count = g.Count() })
+               .ToListAsync())
+               .Select(x => new WorkTypeDto(x.Key.ToString(), Pct(x.Count)))
+               .ToList();
 
-            var teamWorkLoad = issues.Where(i => i.Assignee != null).GroupBy(i => i.Assignee!.DisplayName)
-                .Select(g => new TeamPercentageDto(
-                    g.Key,
-                    g.First().Assignee.Initials,
-                    total == 0 ? 0 : (int)Math.Round(g.Count() * 100.0 / total),
-                    g.First().Assignee?.AvatarColor
-                )).ToList();
+            var workLoad = await issues
+                .Where(i => i.AssigneeId != null)
+                .GroupBy(i => i.AssigneeId!.Value)
+                .Select(g => new { UserId = g.Key, Count = g.Count() })
+                .ToListAsync();
 
-            var summary = new ProjectSummaryDto(priorityBreakdown, statusOverview, workType, teamWorkLoad);
+            var userIds = workLoad.Select(w => w.UserId).ToList();
+            var users = await dbContext.users.AsNoTracking()
+                .Where(u => userIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id);
+
+            var teamWorkload = workLoad.Where(w => users.ContainsKey(w.UserId))
+                .Select(w =>
+                {
+                    var u = users[w.UserId];
+                    return new TeamPercentageDto(u.DisplayName, u.Initials, Pct(w.Count), u.AvatarColor);
+                })
+                .ToList();
+
+            var summary = new ProjectSummaryDto(priorityBreakdown, statusOverview, workType, teamWorkload);
             return Ok(summary);
         }
 
         //https://localhost:7043/api/Projects/1/Summary/1/issue/priority?value=High
-        [HttpGet("{boardId}/issue/{filterType}")]
+        [HttpGet("issues/{filterType}")]
         public async Task<IActionResult> GetIssueSummary(int projectId, int boardId, string filterType, [FromQuery] string value)
         {
             if (await boards.GetBoardAsync(projectId, boardId) is null)
@@ -78,47 +111,64 @@ namespace Purintify_Backend.Api.Controllers
                 return NotFound($"No active sprint for board {boardId}");
             }
 
-            var query = dbContext.issues.Where(i => i.SprintId == sprint.Id).Include(i => i.Assignee).Include(i => i.Reporter).AsQueryable();
+            var query = dbContext.issues.AsNoTracking().Where(i => i.SprintId == sprint.Id);
 
-            query = filterType.ToLower() switch
+            switch (filterType.ToLowerInvariant())
             {
-                "priority" => value == "None"
-                    ? query.Where(i => i.Priority == null)
-                    : query.Where(i => i.Priority.HasValue && i.Priority.Value.ToString() == value),
+                case "priority" when value == "None":
+                    query = query.Where(i => i.Priority == null);
+                    break;
 
-                "type" => query.Where(i => i.IssueType.ToString() == value),
+                case "priority":
+                    if (!TryParseEnum<IssuePriority>(value, out var priority))
+                        return BadRequest($"Unknown priority '{value}'.");
+                    query = query.Where(i => i.Priority == priority);
+                    break;
 
-                "assignee" => value == "Unassigned"
-                    ? query.Where(i => i.Assignee == null)
-                    : query.Where(i => i.Assignee != null && i.Assignee.DisplayName == value),
+                case "type":
+                    if (!TryParseEnum<IssueType>(value, out var type))
+                        return BadRequest($"Unknown issue type '{value}'.");
+                    query = query.Where(i => i.IssueType == type);
+                    break;
 
-                _ => query.Where(i => false)
-            };
+                case "assignee" when value == "Unassigned":
+                    query = query.Where(i => i.AssigneeId == null);
+                    break;
 
-            var issues = await query.ToListAsync();
+                case "assignee":
+                    query = query.Where(i => i.Assignee != null && i.Assignee.DisplayName == value);
+                    break;
 
-            var result = issues.Select(i => new IssueSpecificDto(
-                i.Id, 
-                i.IssueKey,
-                i.Title,
-                i.Priority,
-                i.Status,
-                i.IssueType,
-                i.ReporterId,
-                i.Reporter != null ? i.Reporter.DisplayName : null,
-                i.Reporter != null ? i.Reporter.Initials : null,
-                i.Reporter != null ? i.Reporter.AvatarColor : null,
-                i.AssigneeId,
-                i.Assignee != null ? i.Assignee.DisplayName : null,
-                i.Assignee != null ? i.Assignee.Initials : null,
-                i.Assignee != null ? i.Assignee.AvatarColor : null,
-                i.StartDate,
-                i.DueDate,
-                i.ResolvedAt
-            ));
+                default:
+                    return BadRequest($"Unknown filter '{filterType}'. Use priority, type or assignee.");
+            }
+
+            var result = await query
+                .Select(i => new IssueSpecificDto(
+                    i.Id,
+                    i.IssueKey,
+                    i.Title,
+                    i.Priority,
+                    i.Status,
+                    i.IssueType,
+                    i.ReporterId,
+                    i.Reporter!.DisplayName,
+                    i.Reporter!.Initials,
+                    i.Reporter!.AvatarColor,
+                    i.AssigneeId,
+                    i.Assignee!.DisplayName,
+                    i.Assignee!.Initials,
+                    i.Assignee!.AvatarColor,
+                    i.StartDate,
+                    i.DueDate,
+                    i.ResolvedAt
+                )).ToListAsync();
 
             return Ok(result);
 
         }
+
+        private static bool TryParseEnum<T>(string value, out T result) where T : struct, Enum =>
+            Enum.TryParse(value, ignoreCase: true, out result) && Enum.IsDefined(result);
     }
 }

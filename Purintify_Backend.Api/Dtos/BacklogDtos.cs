@@ -11,25 +11,25 @@ public record BacklogDto(
     int Id,
     string Name,
     string State,
-    List<BackIssuesDto> Issues,
+    List<BacklogIssueDto> Issues,
     DateOnly? StartDate,
     DateOnly? EndDate
 );
 
-public record BackIssuesDto(
-   string IssueKey,
-   IssueType IssueType,
-   string Title,
-   IssueStatus Status,
-   IssuePriority? Priority, 
-   string? AssigneeName,
-   string? AssigneeInitials,
-   string? AvatarColor,
-   string? Team,
-   string Sprint,
-   decimal? StoryPoint,
-   DateOnly? StartDate,
-   DateOnly? DueDate
+public record BacklogIssueDto(
+    string IssueKey,
+    IssueType IssueType,
+    string Title,
+    IssueStatus Status,
+    IssuePriority? Priority,
+    string? AssigneeName,
+    string? AssigneeInitials,
+    string? AvatarColor,
+    string? Team,
+    string Sprint,
+    decimal? StoryPoint,
+    DateOnly? StartDate,
+    DateOnly? DueDate
 );
 
 public record CreateSprintDto(
