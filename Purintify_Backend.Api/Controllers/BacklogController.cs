@@ -156,6 +156,34 @@ namespace Purintify_Backend.Api.Controllers
             return CreatedAtAction(nameof(GetSpecificSprint), new { projectId, boardId, sprintId = sprint.Id }, response);
         }
 
+        [HttpPut("sprints/{sprintId}")]
+        public async Task<IActionResult> UpdateSpecificSprint(int projectId, int boardId, int sprintId, UpdateSprintDto updateSprint)
+        {
+            var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
+            if (project == null)
+            {
+                return NotFound($"Project {projectId} not found.");
+            }
+
+            if (await boards.GetBoardAsync(projectId, boardId) is null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            var sprint = await dbContext.sprints.FirstOrDefaultAsync(s => s.Id  == sprintId && s.BoardId == boardId);
+            if (sprint is null)
+            {
+                return NotFound($"Sprint {sprintId} not found in board {boardId}");
+            }
+
+            sprint.Goal = updateSprint.Goal;
+            sprint.StartDate = updateSprint.StartDate;
+            sprint.EndDate = updateSprint.EndDate;
+
+            await dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+
         private async Task<int> NextSprint(int boardId)
         {
             var lastName = await dbContext.sprints

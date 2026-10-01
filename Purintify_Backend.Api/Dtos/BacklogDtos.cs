@@ -38,6 +38,12 @@ public record CreateSprintDto(
     DateOnly EndDate
 );
 
+public record UpdateSprintDto(
+    string Goal,
+    DateOnly StartDate,
+    DateOnly EndDate
+);
+
 public record ShowSprintDto(
     int Id,
     int BoardId,
