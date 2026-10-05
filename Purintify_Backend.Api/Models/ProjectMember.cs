@@ -1,5 +1,7 @@
 ﻿namespace Purintify_Backend.Api.Models
 {
+    public enum ProjectRole { Viewer = 0, Member = 1, Admin = 2 }
+
     public class ProjectMember
     {
         public int Id { get; set; }
@@ -8,7 +10,7 @@
 
         public int UserId { get; set; }
 
-        public string Role { get; set; } = null!;
+        public ProjectRole Role { get; set; }
 
         public int? TeamId { get; set; }
 

@@ -6,6 +6,7 @@ using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Data;
 using Purintify_Backend.Api.Models;
 using Purintify_Backend.Api.Services.Board;
+using Purintify_Backend.Api.Services.Projects;
 using Purintify_Backend.Api.Services.Tokens;
 using Scalar.AspNetCore;
 using System.Text;
@@ -33,6 +34,7 @@ builder.Services.AddCors(options =>
 
 // AUTH
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IProjectAccessService, ProjectAccessService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {

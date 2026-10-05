@@ -236,7 +236,8 @@ namespace Purintify_Backend.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("ProjectId", "Name")
+                        .IsUnique();
 
                     b.ToTable("labels", (string)null);
                 });
@@ -302,6 +303,7 @@ namespace Purintify_Backend.Api.Data.Migrations
 
                     b.Property<string>("Role")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("TeamId")

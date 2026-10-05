@@ -13,6 +13,8 @@ namespace Purintify_Backend.Api.Configurations
 
             builder.HasIndex(pm => new { pm.ProjectId, pm.UserId }).IsUnique();
 
+            builder.Property(pm => pm.Role).HasConversion<string>().HasMaxLength(20);
+
             builder.HasOne(pm => pm.Project)
                 .WithMany(p => p.Members)
                 .HasForeignKey(pm => pm.ProjectId)

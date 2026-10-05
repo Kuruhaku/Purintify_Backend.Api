@@ -13,7 +13,6 @@ namespace Purintify_Backend.Api.Endpoints
     [Route("api/projects/{projectId}/[Controller]")]
     public class BoardsController(PurintifyContext dbContext, IBoardService boards) : ControllerBase
     {
-
         [HttpGet]
         public async Task<IActionResult> GetAllBoard(int projectId)
         {

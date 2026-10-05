@@ -53,7 +53,7 @@ namespace Purintify_Backend.Api.Data
                 Id = Int(r, "Id"),
                 ProjectId = Int(r, "ProjectId"),
                 UserId = Int(r, "UserId"),
-                Role = Str(r, "Role")!,
+                Role = ParseEnum<ProjectRole>(Str(r, "Role")!),
                 TeamId = NullableInt(r, "TeamId"),
                 JoinedAt = Date(r, "JoinedAt"),
             });
