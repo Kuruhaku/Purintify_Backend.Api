@@ -19,6 +19,7 @@ namespace Purintify_Backend.Api.Controllers
             ["ToDo"] = "#378ADD",
             ["InProgress"] = "#6FCF97",
             ["Done"] = "#B48CE0",
+            ["InReview"] = "8B5CF6"
         };
         private const string defaultColor = "#8B5CF6";
 
@@ -68,7 +69,7 @@ namespace Purintify_Backend.Api.Controllers
                 .ToList();
 
             var workType = (await issues
-               .GroupBy(i => i.Status)
+               .GroupBy(i => i.IssueType)
                .Select(g => new { g.Key, Count = g.Count() })
                .ToListAsync())
                .Select(x => new WorkTypeDto(x.Key.ToString(), Pct(x.Count)))

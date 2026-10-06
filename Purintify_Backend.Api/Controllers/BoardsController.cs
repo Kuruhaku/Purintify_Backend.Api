@@ -169,6 +169,19 @@ namespace Purintify_Backend.Api.Endpoints
             return issue is null ? NotFound($"Issue {issueId} not found in board {boardId}.") : Ok(issue);
         }
 
+        // ParentId form populate and validation. 
+        [HttpGet("{boardId}/issues")]
+        public async Task<IActionResult> GetIssuesByType(int projectId, int boardId, [FromQuery] List<IssueType> types)
+        {
+            var issues = await dbContext.issues
+                .AsNoTracking()
+                .Where(i => i.ProjectId == projectId && i.Sprint != null && i.Sprint.BoardId == boardId && i.Sprint.State == "active" && types.Contains(i.IssueType))
+                .Select(i => new { i.Id, i.IssueKey, i.Title, i.IssueType })
+                .ToListAsync();
+
+            return Ok(issues);
+        }
+
         [HttpPost("{boardId}/issues")]
         public async Task<IActionResult> CreateIssue(int projectId, int boardId, CreateIssueDto newIssue)
         {
@@ -267,19 +280,6 @@ namespace Purintify_Backend.Api.Endpoints
 
             await dbContext.SaveChangesAsync();
             return NoContent();
-        }
-
-        // ParentId form populate and validation. 
-        [HttpGet("{boardId}/issues")]
-        public async Task<IActionResult> GetIssuesByType(int projectId, int boardId, [FromQuery] List<IssueType> types)
-        {
-            var issues = await dbContext.issues
-                .AsNoTracking()
-                .Where(i => i.ProjectId == projectId && i.Sprint != null && i.Sprint.BoardId == boardId && i.Sprint.State == "active" && types.Contains(i.IssueType))
-                .Select(i => new { i.Id, i.IssueKey, i.Title, i.IssueType })
-                .ToListAsync();
-
-            return Ok(issues);
         }
 
         private async Task<IActionResult?> ValidateIssueAsync(int projectId, int boardId, IssueType type, int? parentId, int? sprintId, int? issueId)

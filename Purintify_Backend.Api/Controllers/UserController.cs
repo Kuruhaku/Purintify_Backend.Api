@@ -29,6 +29,27 @@ namespace Purintify_Backend.Api.Controllers
             return users is null ? NotFound("No users present in the database") : Ok(users);
         }
 
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchUsers([FromQuery] string query, [FromQuery] int limit = 10)
+        {
+            if (string.IsNullOrWhiteSpace(query)) return Ok(Array.Empty<UserSummaryDto>());
+
+            var take = Math.Clamp(limit, 1, 25);
+
+            var users = await dbContext.users
+                .AsNoTracking()
+                .Where(u => u.IsActive && (
+                    EF.Functions.Like(u.DisplayName, $"%{query}%") ||
+                    EF.Functions.Like(u.Email, $"%{query}%") ||
+                    EF.Functions.Like(u.Username, $"%{query}%")))
+                .OrderBy(u => u.DisplayName)
+                .Take(take)
+                .Select(u => new UserSummaryDto(u.Id, u.DisplayName, u.AvatarColor))
+                .ToListAsync();
+
+            return Ok(users);
+        }
+
         [AllowAnonymous]
         [HttpPost("register")]
         public async Task<IActionResult> CreateUser(CreateUserDto newUser)  

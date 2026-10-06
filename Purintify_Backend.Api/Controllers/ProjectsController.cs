@@ -67,6 +67,14 @@ namespace Purintify_Backend.Api.Controllers
             dbContext.projects.Add(project);
             await dbContext.SaveChangesAsync();
 
+            dbContext.projectMembers.Add(new ProjectMember
+            {
+                ProjectId = project.Id,
+                UserId = User.GetUserId(),
+                Role = ProjectRole.Admin
+            });
+            await dbContext.SaveChangesAsync();
+
             var response = new ShowProjectDto(
                 project.Id,
                 project.ProjectKey,
