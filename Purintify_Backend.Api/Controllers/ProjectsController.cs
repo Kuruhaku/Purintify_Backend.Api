@@ -6,6 +6,7 @@ using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
 using Purintify_Backend.Api.Services.Board;
 using Purintify_Backend.Api.Services.Extension;
+using Purintify_Backend.Api.Services.Projects;
 
 namespace Purintify_Backend.Api.Controllers
 {
@@ -20,7 +21,8 @@ namespace Purintify_Backend.Api.Controllers
             var userId = User.GetUserId();
 
             var projects = await dbContext.projects.AsNoTracking()
-                //.Where(p => p.OwnerId == userId || p.LeadId == userId)
+                .Include(p => p.Boards)
+                .Where(p => dbContext.projectMembers.Any(m =>m.ProjectId == p.Id && m.UserId == userId))
                 .Select(p => new ProjectDto(
                     p.Id,
                     p.ProjectKey,
@@ -33,7 +35,9 @@ namespace Purintify_Backend.Api.Controllers
         }
 
         [HttpGet("{projectId}")]
-        public async Task<IActionResult> GetSpecificProject(int projectId) {
+        public async Task<IActionResult> GetSpecificProject(int projectId, IProjectAccessService access) {
+            if (await access.GetRoleAsync(projectId, User.GetUserId()) is null) return Forbid();
+
             var project = await dbContext.projects.AsNoTracking()
                 .Where(p => p.Id == projectId)
                 .Select(p => new ShowProjectDto(
@@ -71,6 +75,7 @@ namespace Purintify_Backend.Api.Controllers
             {
                 ProjectId = project.Id,
                 UserId = User.GetUserId(),
+                TeamId = null,
                 Role = ProjectRole.Admin
             });
             await dbContext.SaveChangesAsync();
