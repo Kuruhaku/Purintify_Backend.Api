@@ -27,7 +27,12 @@ namespace Purintify_Backend.Api.Controllers
                     p.Id,
                     p.ProjectKey,
                     p.Name,
-                    p.Boards.Select(b => new BoardSummaryDto(b.Id, b.Name)).ToList()
+                    p.Boards.Select(b => new BoardSummaryDto(b.Id, b.Name)).ToList(),
+                    dbContext.projectMembers
+                    .Where(m => m.ProjectId == p.Id && m.UserId == userId)
+                    .Select(m => m.Role)
+                    .First()
+
                 ))
                 .ToListAsync();
 

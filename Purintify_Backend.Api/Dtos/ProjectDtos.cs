@@ -1,10 +1,13 @@
-﻿namespace Purintify_Backend.Api.Dtos;
+﻿using Purintify_Backend.Api.Models;
+
+namespace Purintify_Backend.Api.Dtos;
 
 public record ProjectDto(
     int Id,
     string ProjectKey,
     string Name,
-    List<BoardSummaryDto> Boards
+    List<BoardSummaryDto> Boards,
+    ProjectRole Role
 );
 
 public record CreateProjectDto(
