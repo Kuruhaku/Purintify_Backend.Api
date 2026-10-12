@@ -127,5 +127,7 @@ namespace Purintify_Backend.Api.Controllers
 
             return NoContent();
         }
+
+        //[HttpDelete("delete")]
     }
 }
