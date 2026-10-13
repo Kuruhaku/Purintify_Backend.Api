@@ -82,7 +82,10 @@ namespace Purintify_Backend.Api.Controllers
         {
             var comment = await dbContext.comments.FirstOrDefaultAsync(c => c.Id == commentId && c.IssueId == issueId);
             if (comment is null)
-                return NotFound($"Comment {commentId} not found on issue {issueId}.");
+            {
+               return NotFound($"Comment {commentId} not found on issue {issueId}.");
+            }
+                
 
             if (comment.AuthorId != User.GetUserId())
             {
@@ -97,5 +100,24 @@ namespace Purintify_Backend.Api.Controllers
 
             return NoContent();
         }
+
+        [HttpDelete("{commentId}")]
+        public async Task<IActionResult> DeleteComment(int projectId, int boardId, int issueId, int commentId)
+        {
+            var comment = await dbContext.comments.FirstOrDefaultAsync(c => c.Id == commentId && c.IssueId == issueId);
+            if (comment is null)
+            {
+                return NotFound($"Comment {commentId} not found on issue {issueId}.");
+            }
+
+            if (comment.AuthorId != User.GetUserId())
+            {
+                return Forbid();
+            }
+
+            dbContext.comments.Remove(comment);
+            await dbContext.SaveChangesAsync();
+            return NoContent();
+        } 
     }
 }

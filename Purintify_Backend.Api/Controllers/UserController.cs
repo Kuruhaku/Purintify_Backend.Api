@@ -114,7 +114,7 @@ namespace Purintify_Backend.Api.Controllers
 
             var user = await dbContext.users.FirstOrDefaultAsync(u => u.Id == userId);
             
-            if (user == null)
+            if (user is null)
             {
                 return NotFound($"User {userId} is not found");
             }
@@ -128,6 +128,21 @@ namespace Purintify_Backend.Api.Controllers
             return NoContent();
         }
 
-        //[HttpDelete("delete")]
+        [HttpDelete("delete")]
+        public async Task<IActionResult> DeleteUser()
+        {
+            var userId = int.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+            var user = await dbContext.users.FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user is null)
+            {
+                return NotFound($"User {userId} is not found");
+            }
+
+            dbContext.users.Remove(user);
+            await dbContext.SaveChangesAsync();
+            return NoContent();
+        }
     }
 }

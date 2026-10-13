@@ -22,7 +22,7 @@ namespace Purintify_Backend.Api.Controllers
 
             var projects = await dbContext.projects.AsNoTracking()
                 .Include(p => p.Boards)
-                .Where(p => dbContext.projectMembers.Any(m =>m.ProjectId == p.Id && m.UserId == userId))
+                .Where(p => dbContext.projectMembers.Any(m => m.ProjectId == p.Id && m.UserId == userId))
                 .Select(p => new ProjectDto(
                     p.Id,
                     p.ProjectKey,
@@ -46,13 +46,13 @@ namespace Purintify_Backend.Api.Controllers
             var project = await dbContext.projects.AsNoTracking()
                 .Where(p => p.Id == projectId)
                 .Select(p => new ShowProjectDto(
-                    p.Id, 
-                    p.ProjectKey, 
-                    p.Name, 
-                    p.Description, 
-                    p.ProjectType, 
-                    p.LeadId, 
-                    p.OwnerId, 
+                    p.Id,
+                    p.ProjectKey,
+                    p.Name,
+                    p.Description,
+                    p.ProjectType,
+                    p.LeadId,
+                    p.OwnerId,
                     p.CreatedAt
                 )).FirstOrDefaultAsync();
 
@@ -114,6 +114,28 @@ namespace Purintify_Backend.Api.Controllers
             project.ProjectType = updateProject.ProjectType;
             project.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
 
+            await dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+
+        // Maybe put something a safety net if deleted.
+        [HttpDelete("{projectId}")]
+        public async Task<IActionResult> DeleteSpecificProject(int projectId, IProjectAccessService access)
+        {
+            var role = await access.GetRoleAsync(projectId, User.GetUserId());
+            if (role != ProjectRole.Admin)
+            {
+                return Forbid();
+            }
+
+            var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
+
+            if (project is null)
+            {
+                return NotFound($"Project {projectId} is not exists in the database");
+            }
+
+            dbContext.projects.Remove(project);
             await dbContext.SaveChangesAsync();
             return NoContent();
         }

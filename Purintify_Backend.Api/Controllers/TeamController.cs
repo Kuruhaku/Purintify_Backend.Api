@@ -22,5 +22,7 @@ namespace Purintify_Backend.Api.Controllers
 
             return Ok(teams);
         }
+
+        
     }
 }

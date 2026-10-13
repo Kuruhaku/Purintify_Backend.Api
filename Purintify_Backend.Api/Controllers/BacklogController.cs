@@ -120,7 +120,7 @@ namespace Purintify_Backend.Api.Controllers
         public async Task<IActionResult> CreateSprint(int projectId, int boardId, CreateSprintDto newSprint)
         {
             var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
-            if (project == null) {
+            if (project is null) {
                 return NotFound($"Project {projectId} not found.");
             }
 
@@ -160,7 +160,7 @@ namespace Purintify_Backend.Api.Controllers
         public async Task<IActionResult> UpdateSpecificSprint(int projectId, int boardId, int sprintId, UpdateSprintDto updateSprint)
         {
             var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
-            if (project == null)
+            if (project is null)
             {
                 return NotFound($"Project {projectId} not found.");
             }
@@ -180,6 +180,31 @@ namespace Purintify_Backend.Api.Controllers
             sprint.StartDate = updateSprint.StartDate;
             sprint.EndDate = updateSprint.EndDate;
 
+            await dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+
+        [HttpDelete("sprint/{sprintId}")]
+        public async Task<IActionResult> RemoveSpecificSprint(int projectId, int boardId, int sprintId)
+        {
+            var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
+            if (project is null)
+            {
+                return NotFound($"Project {projectId} not found.");
+            }
+
+            if (await boards.GetBoardAsync(projectId, boardId) is null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            var sprint = await dbContext.sprints.FirstOrDefaultAsync(s => s.Id == sprintId && s.BoardId == boardId);
+            if (sprint is null)
+            {
+                return NotFound($"Sprint {sprintId} not found in board {boardId}");
+            }
+
+            dbContext.sprints.Remove(sprint);
             await dbContext.SaveChangesAsync();
             return NoContent();
         }
