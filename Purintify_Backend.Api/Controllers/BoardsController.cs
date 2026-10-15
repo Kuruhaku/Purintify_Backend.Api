@@ -152,6 +152,7 @@ namespace Purintify_Backend.Api.Endpoints
                     i.Parent!.IssueKey,
                     i.Parent!.Title,
                     i.Children.Select(s => new IssueSubTaskDto(
+                        s.Id,
                         s.IssueKey,
                         s.Title,
                         s.Status,

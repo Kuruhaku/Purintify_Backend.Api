@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
-using Purintify_Backend.Api.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using Purintify_Backend.Api.Models;
 
 namespace Purintify_Backend.Api.Dtos;
 
@@ -47,6 +45,7 @@ public record IssueDetailsDto(
 );
 
 public record IssueSubTaskDto(
+    int IssueId,
     string IssueKey,
     string Title,
     IssueStatus Status,
@@ -67,7 +66,7 @@ public record CreateIssueDto(
     int? AssigneeId,
     int? TeamId,
     int? StoryPoints,
-    int SprintId,
+    int? SprintId,
     DateOnly? StartDate,
     DateOnly? DueDate
 );

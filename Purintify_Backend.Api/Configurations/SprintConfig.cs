@@ -17,6 +17,7 @@ namespace Purintify_Backend.Api.Configurations
                 .WithMany(b => b.Sprints)
                 .HasForeignKey(s => s.BoardId)
                 .OnDelete(DeleteBehavior.Cascade);
+
         }
     }
 }

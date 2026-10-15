@@ -31,11 +31,13 @@ namespace Purintify_Backend.Api.Controllers
                     s.EndDate,
                     Issues = s.Issues.Select(i => new
                     {
+                        i.Id,
                         i.IssueKey,
                         i.IssueType,
                         i.Title,
                         i.Status,
                         i.Priority,
+                        i.AssigneeId,
                         AssigneeName = i.Assignee != null ? i.Assignee.DisplayName : null,
                         AssigneeInitials = i.Assignee != null ? i.Assignee.Initials : null,
                         AssigneeColor = i.Assignee != null ? i.Assignee.AvatarColor : null,
@@ -52,11 +54,13 @@ namespace Purintify_Backend.Api.Controllers
                 s.Name, 
                 s.State,
                 s.Issues.Select(i => new BacklogIssueDto(
+                    i.Id,
                     i.IssueKey, 
                     i.IssueType, 
                     i.Title, 
                     i.Status, 
                     i.Priority,
+                    i.AssigneeId,
                     i.AssigneeName, 
                     i.AssigneeInitials, 
                     i.AssigneeColor,
@@ -68,7 +72,29 @@ namespace Purintify_Backend.Api.Controllers
                 s.StartDate, 
                 s.EndDate)).ToList();
 
-            return Ok(sprints);
+            var unassigned = await dbContext.issues
+                .AsNoTracking()
+                .Where(i => i.ProjectId == projectId && i.SprintId == null)
+                .Select(i => new BacklogIssueDto(
+                    i.Id,
+                    i.IssueKey,
+                    i.IssueType,
+                    i.Title,
+                    i.Status,
+                    i.Priority,
+                    i.AssigneeId,
+                    i.Assignee != null ? i.Assignee.DisplayName : null,
+                    i.Assignee != null ? i.Assignee.Initials : null,
+                    i.Assignee != null ? i.Assignee.AvatarColor : null,
+                    i.Team != null ? i.Team.Name : null,
+                    "Backlog",
+                    i.StoryPoints,
+                    i.StartDate,
+                    i.DueDate
+                ))
+                .ToListAsync();
+
+            return Ok(new BacklogResponseDto (sprints, unassigned));
         }
 
         [HttpGet("sprints")]
@@ -159,12 +185,6 @@ namespace Purintify_Backend.Api.Controllers
         [HttpPut("sprints/{sprintId}")]
         public async Task<IActionResult> UpdateSpecificSprint(int projectId, int boardId, int sprintId, UpdateSprintDto updateSprint)
         {
-            var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
-            if (project is null)
-            {
-                return NotFound($"Project {projectId} not found.");
-            }
-
             if (await boards.GetBoardAsync(projectId, boardId) is null)
             {
                 return NotFound($"Board {boardId} not found in project {projectId}.");
@@ -184,15 +204,9 @@ namespace Purintify_Backend.Api.Controllers
             return NoContent();
         }
 
-        [HttpDelete("sprint/{sprintId}")]
+        [HttpDelete("sprints/{sprintId}")]
         public async Task<IActionResult> RemoveSpecificSprint(int projectId, int boardId, int sprintId)
         {
-            var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
-            if (project is null)
-            {
-                return NotFound($"Project {projectId} not found.");
-            }
-
             if (await boards.GetBoardAsync(projectId, boardId) is null)
             {
                 return NotFound($"Board {boardId} not found in project {projectId}.");

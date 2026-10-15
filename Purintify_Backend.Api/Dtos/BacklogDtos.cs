@@ -17,11 +17,13 @@ public record BacklogDto(
 );
 
 public record BacklogIssueDto(
+    int Id,
     string IssueKey,
     IssueType IssueType,
     string Title,
     IssueStatus Status,
     IssuePriority? Priority,
+    int? AssigneeId,
     string? AssigneeName,
     string? AssigneeInitials,
     string? AvatarColor,
@@ -53,4 +55,9 @@ public record ShowSprintDto(
     DateOnly? StartDate,
     DateOnly? EndDate,
     DateOnly? CompleteDate
+);
+
+public record BacklogResponseDto(
+    List<BacklogDto> Sprints,
+    List<BacklogIssueDto> Unassigned
 );
