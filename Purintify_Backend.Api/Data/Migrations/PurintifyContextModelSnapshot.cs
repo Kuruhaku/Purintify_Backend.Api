@@ -64,6 +64,9 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<int>("IssueId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
@@ -73,6 +76,8 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
+
+                    b.HasIndex("ParentId");
 
                     b.HasIndex("IssueId", "CreatedAt");
 
@@ -489,9 +494,16 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Purintify_Backend.Api.Models.Comment", "Parent")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Author");
 
                     b.Navigation("Issue");
+
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("Purintify_Backend.Api.Models.Issue", b =>
@@ -679,6 +691,11 @@ namespace Purintify_Backend.Api.Data.Migrations
             modelBuilder.Entity("Purintify_Backend.Api.Models.Boards", b =>
                 {
                     b.Navigation("Sprints");
+                });
+
+            modelBuilder.Entity("Purintify_Backend.Api.Models.Comment", b =>
+                {
+                    b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("Purintify_Backend.Api.Models.Issue", b =>

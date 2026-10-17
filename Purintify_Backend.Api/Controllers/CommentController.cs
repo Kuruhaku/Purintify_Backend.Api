@@ -29,9 +29,15 @@ namespace Purintify_Backend.Api.Controllers
                     c.Id,
                     c.Body,
                     c.AuthorId,
+                    c.ParentId,
                     c.Author.DisplayName,
                     c.Author.Initials,
                     c.Author.AvatarColor,
+                    c.Replies.Select(c => new NestedCommentDto(
+                        c.Id,
+                        c.Body,
+                        c.ParentId
+                        )).ToList(),
                     c.isEdited,
                     c.CreatedAt,
                     c.UpdatedAt
@@ -41,11 +47,27 @@ namespace Purintify_Backend.Api.Controllers
         }
 
 
-        [HttpPost] 
+        [HttpPost]
         public async Task<IActionResult> CreateComment(int projectId, int boardId, int issueId, CreateCommentDto newComment)
         {
             if (!await dbContext.issues.AnyAsync(i => i.Id == issueId && i.ProjectId == projectId)) {
                 return NotFound($"Issue {issueId} not found in project {projectId}.");
+            }
+
+            int? parentId = null;
+            if (newComment.ParentId is int pid)
+            {
+                var parent = await dbContext.comments.AsNoTracking()
+                    .Where(c => c.Id == pid && c.IssueId == issueId)
+                    .Select(c => new { c.Id, c.ParentId })
+                    .FirstOrDefaultAsync();
+
+                if (parent is null)
+                {
+                    return BadRequest("Parent comment not found on this issue");
+                }
+
+                parentId = parent.ParentId ?? parent.Id;
             }
 
             var comment = new Comment
@@ -53,6 +75,7 @@ namespace Purintify_Backend.Api.Controllers
                 IssueId = issueId,
                 AuthorId = User.GetUserId(),
                 Body = newComment.Body,
+                ParentId = parentId,
                 isEdited = false,
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow,
@@ -66,9 +89,15 @@ namespace Purintify_Backend.Api.Controllers
                 comment.Id,
                 comment.Body,
                 comment.AuthorId,
+                comment.ParentId,
                 comment.Author.DisplayName,
                 comment.Author.Initials,
                 comment.Author.AvatarColor,
+                comment.Replies.Select(c => new NestedCommentDto(
+                    c.Id,
+                    c.Body,
+                    c.ParentId
+                    )).ToList(),
                 comment.isEdited,
                 comment.CreatedAt,
                 comment.UpdatedAt

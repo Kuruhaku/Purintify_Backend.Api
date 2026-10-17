@@ -13,6 +13,12 @@ namespace Purintify_Backend.Api.Configurations
             builder.Property(c => c.Body).IsRequired();
             builder.HasIndex(c => new { c.IssueId, c.CreatedAt });
 
+            builder.HasOne(c => c.Parent)
+                .WithMany(c => c.Replies)
+                .HasForeignKey(c => c.ParentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
             builder.HasOne(c => c.Issue)
                 .WithMany(i => i.Comments)
                 .HasForeignKey(c => c.IssueId)
