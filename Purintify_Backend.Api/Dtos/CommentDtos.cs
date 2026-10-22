@@ -8,21 +8,35 @@ public record CommentDtos(
     string AuthorName,
     string AuthorInitials,
     string AuthorColor,
-    List<NestedCommentDto> SubComment,
+    List<RepliesDtos>? SubComment,
     bool IsEdited,
     DateTime CreatedAt,
     DateTime UpdatedAt
 );
 
-public record NestedCommentDto(
+public record RepliesDtos(
     int Id,
     string Body,
-    int? ParentId
+    int? ParentId,
+    int AuthorId,
+    string AuthorName,
+    string AuthorInitials,
+    string AuthorColor,
+    bool IsEdited,
+    DateTime CreatedAt
 );
 
 public record CreateCommentDto(
     string Body,  
     int? ParentId
+);
+
+public record ShowCommentDto(
+    int Id,
+    string Body,
+    int AuthorId,
+    int? ParentId,
+    string AuthorName
 );
 
 public record UpdateCommentDto(

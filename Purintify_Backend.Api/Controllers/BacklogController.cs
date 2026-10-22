@@ -13,6 +13,10 @@ namespace Purintify_Backend.Api.Controllers
     [Route("api/projects/{projectId}/boards/{boardId}")]
     public class BacklogController(PurintifyContext dbContext, IBoardService boards) : ControllerBase
     {
+        private const string Planned = "planned";
+        private const string Active = "active";
+        private const string Closed = "close";
+
         [HttpGet("backlog")]
         public async Task<IActionResult> GetBacklog(int projectId, int boardId) {
             if (await boards.GetBoardAsync(projectId, boardId) is null) {
@@ -159,7 +163,7 @@ namespace Purintify_Backend.Api.Controllers
                 BoardId = boardId,
                 Name = $"{project.ProjectKey} Scrum {await NextSprint(boardId)}",
                 Goal = newSprint.Goal,
-                State = "active",
+                State = Planned,
                 StartDate = newSprint.StartDate,
                 EndDate = newSprint.EndDate,
                 CompleteDate = null
@@ -180,6 +184,127 @@ namespace Purintify_Backend.Api.Controllers
             );
 
             return CreatedAtAction(nameof(GetSpecificSprint), new { projectId, boardId, sprintId = sprint.Id }, response);
+        }
+
+        [HttpPost("sprints/{sprintId}/start")]
+        public async Task<IActionResult> StartSprint(int projectId, int boardId, int sprintId)
+        {
+            if (await boards.GetBoardAsync(projectId, boardId) is null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            var sprint = await dbContext.sprints.FirstOrDefaultAsync(s => s.Id == sprintId && s.BoardId == boardId);
+            if (sprint is null)
+            {
+                return NotFound($"Sprint {sprintId} not found in board {boardId}.");
+            }
+
+            if (sprint.State != Planned)
+            {
+                return Conflict($"Sprint {sprintId} is '{sprint.State}', only a 'planned' sprint can be started.");
+            }
+
+            var alreadyActive = await dbContext.sprints.AnyAsync(s => s.BoardId == boardId && s.State == Active);
+            if (alreadyActive)
+            {
+                return Conflict("This board already has an active sprint. Complete it before starting another.");
+            }
+
+            sprint.State = Active;
+            sprint.StartDate ??= DateOnly.FromDateTime(DateTime.UtcNow);
+
+            await dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+
+        [HttpPost("sprints/{sprintId}/complete")] 
+        public async Task<IActionResult> CompleteSprint(int projectId, int boardId, int sprintId, CompleteSprintDto request)
+        {
+            if (await boards.GetBoardAsync(projectId, boardId) is null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            var sprint = await dbContext.sprints.FirstOrDefaultAsync(s => s.Id == sprintId && s.BoardId == boardId);
+            if (sprint is null)
+            {
+                return NotFound($"Sprint {sprintId} not found in board {boardId}.");
+            }
+
+            if (sprint.State != Active)
+            {
+                return Conflict($"Sprint {sprintId} is '{sprint.State}', only an 'active' sprint can be completed.");
+            }
+
+            var action = request.Action?.Trim().ToLowerInvariant();
+            if (action != "backlog" && action != "movetosprint")
+            {
+                return BadRequest("Action must be either \"backlog\" or \"moveToSprint\".");
+            }
+
+            Sprints? targetSprint = null;
+            if (action == "movetosprint") {
+                if (request.TargetSprintId is null)
+                {
+                    return BadRequest("TargetSprintId is required when Action is \"moveToSprint\".");
+                }
+
+                targetSprint = await dbContext.sprints.FirstOrDefaultAsync(s => s.Id == request.TargetSprintId && s.BoardId == boardId);
+                if (targetSprint is null)
+                {
+                    return NotFound($"Target sprint {request.TargetSprintId} not found in board {boardId}.");
+                }
+
+                if (targetSprint.State != Planned)
+                {
+                    return Conflict($"Target sprint {targetSprint.Id} is '{targetSprint.State}', it must be 'planned' to receive moved issues.");
+                }
+            }
+
+            var sprintIssues = await dbContext.issues.Where(i => i.SprintId == sprintId).ToListAsync();
+            bool IsDone(Issue issue)
+            {
+                if (issue.ParentId is int parentId)
+                {
+                    var parent = sprintIssues.FirstOrDefault(p => p.Id == parentId);
+                    if (parent is not null)
+                    {
+                        return parent.Status == IssueStatus.Done;
+                    }
+                }
+
+                return issue.Status == IssueStatus.Done;
+            }
+
+            var toMove = sprintIssues.Where(i => !IsDone(i)).ToList();
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            foreach (var issue in toMove) 
+            {
+                issue.SprintId = action == "movetosprint" ? targetSprint!.Id : null;
+            }
+
+            if (targetSprint is not null)
+            {
+                targetSprint.State = Active;
+                targetSprint.StartDate ??= today;
+            }
+
+            sprint.State = Closed;
+            sprint.CompleteDate = today;
+
+            await dbContext.SaveChangesAsync();
+
+            var result = new SprintCompletionResultDto(
+                sprint.Id,
+                sprint.Name,
+                toMove.Count,
+                targetSprint?.Id,
+                targetSprint?.Name
+            );
+
+            return Ok(result);
         }
 
         [HttpPut("sprints/{sprintId}")]

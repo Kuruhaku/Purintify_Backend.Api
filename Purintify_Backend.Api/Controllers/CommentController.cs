@@ -22,7 +22,7 @@ namespace Purintify_Backend.Api.Controllers
 
             var comments = await dbContext.comments
                 .AsNoTracking()
-                .Where(c => c.IssueId == issueId)
+                .Where(c => c.IssueId == issueId && c.ParentId == null)
                 .OrderBy(c => c.CreatedAt)
                 .ThenBy(c => c.Id)
                 .Select(c => new CommentDtos(
@@ -33,10 +33,17 @@ namespace Purintify_Backend.Api.Controllers
                     c.Author.DisplayName,
                     c.Author.Initials,
                     c.Author.AvatarColor,
-                    c.Replies.Select(c => new NestedCommentDto(
-                        c.Id,
-                        c.Body,
-                        c.ParentId
+                    c.Replies.OrderBy(r => r.CreatedAt).ThenBy(r => r.Id)
+                    .Select(r => new RepliesDtos(
+                        r.Id,
+                        r.Body,
+                        r.ParentId,
+                        r.AuthorId,
+                        r.Author.DisplayName,
+                        r.Author.Initials,
+                        r.Author.AvatarColor,
+                        r.isEdited,
+                        r.CreatedAt
                         )).ToList(),
                     c.isEdited,
                     c.CreatedAt,
@@ -85,22 +92,12 @@ namespace Purintify_Backend.Api.Controllers
             await dbContext.SaveChangesAsync();
             await dbContext.Entry(comment).Reference(c => c.Author).LoadAsync();
 
-            var response = new CommentDtos(
+            var response = new ShowCommentDto(
                 comment.Id,
                 comment.Body,
                 comment.AuthorId,
                 comment.ParentId,
-                comment.Author.DisplayName,
-                comment.Author.Initials,
-                comment.Author.AvatarColor,
-                comment.Replies.Select(c => new NestedCommentDto(
-                    c.Id,
-                    c.Body,
-                    c.ParentId
-                    )).ToList(),
-                comment.isEdited,
-                comment.CreatedAt,
-                comment.UpdatedAt
+                comment.Author.DisplayName
             );
 
             return CreatedAtAction(nameof(GetComments), new { projectId, boardId, issueId }, response);

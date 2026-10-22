@@ -61,3 +61,16 @@ public record BacklogResponseDto(
     List<BacklogDto> Sprints,
     List<BacklogIssueDto> Unassigned
 );
+
+public record CompleteSprintDto(
+    string Action,
+    int? TargetSprintId
+);
+
+public record SprintCompletionResultDto(
+    int ClosedSprintId,
+    string ClosedSprintName,
+    int MovedIssueCount,
+    int? NextSprintId,
+    string? NextSprintName
+);
