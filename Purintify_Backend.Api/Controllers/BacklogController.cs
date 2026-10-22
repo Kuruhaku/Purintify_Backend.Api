@@ -78,7 +78,7 @@ namespace Purintify_Backend.Api.Controllers
 
             var unassigned = await dbContext.issues
                 .AsNoTracking()
-                .Where(i => i.ProjectId == projectId && i.SprintId == null)
+                .Where(i => i.BoardId == boardId && i.SprintId == null)
                 .Select(i => new BacklogIssueDto(
                     i.Id,
                     i.IssueKey,
@@ -113,7 +113,8 @@ namespace Purintify_Backend.Api.Controllers
                .Where(s => s.BoardId == boardId)
                .Select(s => new SprintSummaryDto(
                    s.Id,
-                   s.Name
+                   s.Name,
+                   s.State
                )).ToListAsync();
 
             return Ok(sprints);

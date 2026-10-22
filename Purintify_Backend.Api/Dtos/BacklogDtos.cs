@@ -4,7 +4,8 @@ namespace Purintify_Backend.Api.Dtos;
 
 public record SprintSummaryDto(
     int Id,
-    string Name
+    string Name,
+    string State
 );
 
 public record BacklogDto(

@@ -93,6 +93,9 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<int?>("AssigneeId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("BoardId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateOnly>("CreatedAt")
                         .HasColumnType("TEXT");
 
@@ -156,6 +159,8 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssigneeId");
+
+                    b.HasIndex("BoardId");
 
                     b.HasIndex("IssueKey")
                         .IsUnique();
@@ -513,6 +518,11 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .HasForeignKey("AssigneeId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Purintify_Backend.Api.Models.Boards", "Board")
+                        .WithMany()
+                        .HasForeignKey("BoardId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Purintify_Backend.Api.Models.Issue", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
@@ -541,6 +551,8 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Assignee");
+
+                    b.Navigation("Board");
 
                     b.Navigation("Parent");
 

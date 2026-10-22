@@ -25,6 +25,11 @@ namespace Purintify_Backend.Api.Configurations
                 .HasForeignKey(i => i.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.HasOne(i => i.Board)
+                .WithMany()
+                .HasForeignKey(i => i.BoardId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasOne(i => i.Parent)
                 .WithMany(i => i.Children)
                 .HasForeignKey(i => i.ParentId)

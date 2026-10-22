@@ -10,6 +10,8 @@
 
         public int ProjectId { get; set; }
 
+        public int? BoardId { get; set; }
+
         public string IssueKey { get; set; } = null!;
 
         public IssueType IssueType { get; set; }
@@ -46,6 +48,8 @@
 
         // Navigastion
         public Project Project { get; set; } = null!;
+
+        public Boards? Board { get; set; }
         
         public Issue? Parent { get; set; }
 
