@@ -125,7 +125,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.Property<int>("ProjectId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("ReporterId")
+                    b.Property<int?>("ReporterId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateOnly?>("ResolvedAt")
@@ -537,8 +537,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.HasOne("Purintify_Backend.Api.Models.User", "Reporter")
                         .WithMany("ReportedIssues")
                         .HasForeignKey("ReporterId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Purintify_Backend.Api.Models.Sprints", "Sprint")
                         .WithMany("Issues")

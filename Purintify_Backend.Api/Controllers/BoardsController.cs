@@ -124,14 +124,9 @@ namespace Purintify_Backend.Api.Endpoints
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
             
-            if (await boards.GetActiveSprint(boardId) is not { } sprint)
-            {
-                return NotFound($"No active sprint for board {boardId}");
-            }
-
             var issue = await dbContext.issues
                 .AsNoTracking()
-                .Where(i => i.SprintId == sprint.Id && i.Id == issueId)
+                .Where(i => i.Id == issueId && i.ProjectId == projectId)
                 .Select(i => new IssueDetailsDto(
                     i.Id,
                     i.IssueKey,
@@ -146,8 +141,8 @@ namespace Purintify_Backend.Api.Endpoints
                     i.AssigneeId,
                     i.Team!.Name,
                     i.Team!.Id,
-                    sprint.Name,
-                    sprint.Id,
+                    i.Sprint != null ? i.Sprint.Name : "Backlog",
+                    i.Sprint.Id,
                     i.ParentId,
                     i.Parent!.IssueKey,
                     i.Parent!.Title,
@@ -176,7 +171,7 @@ namespace Purintify_Backend.Api.Endpoints
         {
             var issues = await dbContext.issues
                 .AsNoTracking()
-                .Where(i => i.ProjectId == projectId && i.Sprint != null && i.Sprint.BoardId == boardId && i.Sprint.State == "active" && types.Contains(i.IssueType))
+                .Where(i => i.ProjectId == projectId && types.Contains(i.IssueType))
                 .Select(i => new { i.Id, i.IssueKey, i.Title, i.IssueType })
                 .ToListAsync();
 
@@ -313,7 +308,7 @@ namespace Purintify_Backend.Api.Endpoints
                     .Select(i => (IssueType?)i.IssueType)
                     .FirstOrDefaultAsync();
 
-                if (parentId is null) return BadRequest("Parent issue not found.");
+                if (parentType is null) return BadRequest("Parent issue not found.");
 
                 if (!IssueRules.IsValidParent(type, parentType.Value)) return BadRequest($"A {type} cannot have a parent of type {parentType}.");
             }

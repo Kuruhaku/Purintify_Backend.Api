@@ -26,7 +26,7 @@
         
         public IssuePriority? Priority { get; set; }
 
-        public int ReporterId { get; set; }
+        public int? ReporterId { get; set; }
 
         public int? AssigneeId { get; set; }
 
@@ -55,7 +55,7 @@
 
         public ICollection<Issue> Children { get; set; } = new List<Issue>();
 
-        public User Reporter { get; set; } = null!;
+        public User? Reporter { get; set; } = null!;
 
         public User? Assignee { get; set; }
 
