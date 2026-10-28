@@ -170,9 +170,14 @@ namespace Purintify_Backend.Api.Endpoints
         [HttpGet("{boardId}/issues")]
         public async Task<IActionResult> GetIssuesByType(int projectId, int boardId, [FromQuery] List<IssueType> types)
         {
+            if (await boards.GetActiveSprint(boardId) is not { } sprint)
+            {
+                return Ok(Array.Empty<IssueBoardDto>());
+            }
+
             var issues = await dbContext.issues
                 .AsNoTracking()
-                .Where(i => i.ProjectId == projectId && types.Contains(i.IssueType))
+                .Where(i => i.ProjectId == projectId && types.Contains(i.IssueType) && sprint.Id == i.SprintId)
                 .Select(i => new { i.Id, i.IssueKey, i.Title, i.IssueType, i.SprintId })
                 .ToListAsync();
 
