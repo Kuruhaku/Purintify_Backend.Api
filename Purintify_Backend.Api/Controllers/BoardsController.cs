@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualBasic;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
@@ -172,7 +173,7 @@ namespace Purintify_Backend.Api.Endpoints
             var issues = await dbContext.issues
                 .AsNoTracking()
                 .Where(i => i.ProjectId == projectId && types.Contains(i.IssueType))
-                .Select(i => new { i.Id, i.IssueKey, i.Title, i.IssueType })
+                .Select(i => new { i.Id, i.IssueKey, i.Title, i.IssueType, i.SprintId })
                 .ToListAsync();
 
             return Ok(issues);
@@ -249,7 +250,7 @@ namespace Purintify_Backend.Api.Endpoints
                 return NotFound($"Board {boardId} not found in project {projectId}.");
             }
 
-            var issue = await dbContext.issues.FirstOrDefaultAsync(i => i.Id == issueId && i.ProjectId == projectId);
+            var issue = await dbContext.issues.Include(i => i.Children).FirstOrDefaultAsync(i => i.Id == issueId && i.ProjectId == projectId);
             if (issue is null)
             {
                 return NotFound($"Issue {issueId} not found in project {projectId}.");
@@ -257,8 +258,9 @@ namespace Purintify_Backend.Api.Endpoints
 
             if (await ValidateIssueAsync(projectId, boardId, updateIssue.IssueType, updateIssue.ParentId, updateIssue.SprintId, issueId) is { } error)
                 return error;
-            
-            // Currently Having a problem when user set it from unassigned.
+
+            bool sprintChanged = issue.SprintId != updateIssue.SprintId;
+
             issue.IssueType = updateIssue.IssueType;
             issue.ParentId = updateIssue.ParentId;
             issue.Title = updateIssue.Title;
@@ -273,6 +275,15 @@ namespace Purintify_Backend.Api.Endpoints
             issue.StartDate = updateIssue.StartDate;
             issue.DueDate = updateIssue.DueDate;
             issue.UpdateAt = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            if (sprintChanged && issue.Children.Count > 0)
+            {
+                foreach (var child in issue.Children.Where(c => c.IssueType == IssueType.Subtask))
+                {
+                    child.SprintId = updateIssue.SprintId;
+                    child.UpdateAt = DateOnly.FromDateTime(DateTime.UtcNow);
+                }
+            }
 
             await dbContext.SaveChangesAsync();
             return NoContent();
@@ -302,15 +313,17 @@ namespace Purintify_Backend.Api.Endpoints
             {
                 if (pid == issueId) return BadRequest("An issue cannot be its own parent.");
 
-                var parentType = await dbContext.issues
+                var parent = await dbContext.issues
                     .AsNoTracking()
                     .Where(i => i.Id == pid && i.ProjectId == projectId)
-                    .Select(i => (IssueType?)i.IssueType)
+                    .Select(i => new {i.IssueType, i.SprintId})
                     .FirstOrDefaultAsync();
 
-                if (parentType is null) return BadRequest("Parent issue not found.");
+                if (parent is null) return BadRequest("Parent issue not found.");
 
-                if (!IssueRules.IsValidParent(type, parentType.Value)) return BadRequest($"A {type} cannot have a parent of type {parentType}.");
+                if (!IssueRules.IsValidParent(type, parent.IssueType)) return BadRequest($"A {type} cannot have a parent of type {parent}.");
+
+                if (type == IssueType.Subtask && sprintId != parent.SprintId) return BadRequest("A subtask must be in the same sprint as its parent.");
             }
 
             if (sprintId is int sid && !await dbContext.sprints.AnyAsync(s => s.Id == sid && s.BoardId == boardId))
