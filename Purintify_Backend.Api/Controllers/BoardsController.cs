@@ -116,6 +116,21 @@ namespace Purintify_Backend.Api.Endpoints
             return NoContent();
         }
 
+        [HttpDelete("{boardId}")]
+        public async Task<IActionResult> DeleteSpecificBoard(int projectId, int boardId)
+        {
+            var board = await dbContext.boards.FirstOrDefaultAsync(b => b.ProjectId == projectId && b.Id == boardId);
+
+            if (board is null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            dbContext.boards.Remove(board);
+            await dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+
         // ISSUE
         [HttpGet("{boardId}/issues/{issueId}")]
         public async Task<IActionResult> GetSpecificIssue(int projectId, int boardId, int issueId)
