@@ -1,4 +1,5 @@
 ﻿using Purintify_Backend.Api.Models;
+using System.ComponentModel;
 
 namespace Purintify_Backend.Api.Dtos;
 
@@ -56,17 +57,33 @@ public record IssueSubTaskDto(
 );
 
 public record CreateIssueDto(
-    IssueType IssueType,
-    int? ParentId,
     string Title,
     string? Description,
     IssueStatus Status,
+    IssueType IssueType,
     IssuePriority? Priority,
+    int? ParentId,
     int? ReporterId,
     int? AssigneeId,
     int? TeamId,
     int? StoryPoints,
     int? SprintId,
+    DateOnly? StartDate,
+    DateOnly? DueDate
+);
+
+public record UpdateIssueDto(
+    string Title,
+    string? Description,
+    IssueStatus Status,
+    IssueType IssueType,
+    IssuePriority? Priority,
+    int? ParentId,
+    int? ReporterId,
+    int? AssigneeId,
+    int? TeamId,
+    int? SprintId,
+    decimal? StoryPoints,
     DateOnly? StartDate,
     DateOnly? DueDate
 );
@@ -90,21 +107,7 @@ public record ShowIssueDto(
     DateOnly CreatedAt
 );
 
-public record UpdateIssueDto(
-    IssueType IssueType,
-    int? ParentId,
-    string Title,
-    string? Description,
-    IssueStatus Status,
-    IssuePriority? Priority,
-    int? ReporterId,
-    int? AssigneeId,
-    int? TeamId,
-    int? SprintId,
-    decimal? StoryPoints,
-    DateOnly? StartDate,
-    DateOnly? DueDate
-);
+
 
 public record CreateBoardDto(
     string BoardType,

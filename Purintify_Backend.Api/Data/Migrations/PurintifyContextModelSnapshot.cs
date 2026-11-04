@@ -526,7 +526,7 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.HasOne("Purintify_Backend.Api.Models.Issue", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Purintify_Backend.Api.Models.Project", "Project")
                         .WithMany("Issues")

@@ -33,7 +33,7 @@ namespace Purintify_Backend.Api.Configurations
             builder.HasOne(i => i.Parent)
                 .WithMany(i => i.Children)
                 .HasForeignKey(i => i.ParentId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.HasOne(i => i.Reporter)
                 .WithMany(u => u.ReportedIssues)
