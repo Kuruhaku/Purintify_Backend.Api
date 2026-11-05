@@ -88,6 +88,10 @@ public record UpdateIssueDto(
     DateOnly? DueDate
 );
 
+public record PatchIssueDto(
+    IssueStatus Status
+);
+
 public record ShowIssueDto(
     int Id,
     string IssueKey,
@@ -106,8 +110,6 @@ public record ShowIssueDto(
     DateOnly? DueDate,
     DateOnly CreatedAt
 );
-
-
 
 public record CreateBoardDto(
     string BoardType,
