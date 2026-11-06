@@ -128,3 +128,7 @@ public record UpdateBoardDto(
     string BoardType, 
     string Name
 );
+
+public record MoveIssueSprintDto(
+    int? SprintId
+);

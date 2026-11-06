@@ -330,6 +330,46 @@ namespace Purintify_Backend.Api.Endpoints
             return NoContent();
         }
 
+        [HttpPatch("{boardId}/issues/{issueId}/sprint")]
+        public async Task<IActionResult> MoveIssueToSprint(int projectId, int boardId, int issueId, MoveIssueSprintDto moveIssue)
+        {
+            if (await boards.GetBoardAsync(projectId, boardId) is null)
+            {
+                return NotFound($"Board {boardId} not found in project {projectId}.");
+            }
+
+            var issue = await dbContext.issues.Include(i => i.Children).FirstOrDefaultAsync(i => i.Id == issueId && i.ProjectId == projectId);
+            if (issue is null)
+            {
+                return NotFound($"Issue {issueId} not found in project {projectId}.");
+            }
+
+            if (issue.IssueType == IssueType.Subtask && issue.ParentId is not null)
+            {
+                return BadRequest("A subtask follows its parent's sprint. Move the parent issue instead.");
+            }
+
+            if (moveIssue.SprintId is int sid && !await dbContext.sprints.AnyAsync(s => s.Id == sid && s.BoardId == boardId))
+            {
+                return BadRequest($"Sprint {sid} does not belong to board {boardId}.");
+            }
+
+            issue.SprintId = moveIssue.SprintId;
+            issue.UpdateAt = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            if (issue.Children.Count > 0)
+            {
+                foreach (var child in issue.Children.Where(c => c.IssueType == IssueType.Subtask))
+                {
+                    child.SprintId = moveIssue.SprintId;
+                    child.UpdateAt = DateOnly.FromDateTime(DateTime.UtcNow);
+                }
+            }
+
+            await dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+
         [HttpDelete("{boardId}/issues/{issueId}")]
         public async Task<IActionResult> RemoveSpecificIssue(int projectId, int boardId, int issueId)
         {
