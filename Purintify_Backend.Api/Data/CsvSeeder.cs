@@ -90,6 +90,7 @@ namespace Purintify_Backend.Api.Data
             {
                 Id = Int(r, "Id"),
                 ProjectId = Int(r, "ProjectId"),
+                BoardId = NullableInt(r, "BoardId"),
                 IssueKey = Str(r, "IssueKey")!,
                 IssueType = ParseEnum<IssueType>(Str(r, "IssueType")!),
                 ParentId = NullableInt(r, "ParentId"),
@@ -99,7 +100,7 @@ namespace Purintify_Backend.Api.Data
                 Priority = string.IsNullOrEmpty(Str(r, "Priority"))
                     ? null
                     : ParseEnum<IssuePriority>(Str(r, "Priority")!),
-                ReporterId = Int(r, "ReporterId"),
+                ReporterId = NullableInt(r, "ReporterId"),
                 AssigneeId = NullableInt(r, "AssigneeId"),
                 TeamId = NullableInt(r, "TeamId"),
                 SprintId = NullableInt(r, "SprintId"),
@@ -109,6 +110,18 @@ namespace Purintify_Backend.Api.Data
                 ResolvedAt = NullableDate(r, "ResolvedAt"),
                 CreatedAt = Date(r, "CreatedAt"),
                 UpdateAt = Date(r, "UpdateAt"),
+            });
+
+            await Load(db, db.comments, seedDir, r => new Comment
+            {
+                Id = Int(r, "Id"),
+                IssueId = Int(r, "IssueId"),
+                AuthorId = Int(r, "AuthorId"),
+                ParentId = NullableInt(r, "ParentId"),
+                Body = Str(r, "Body")!,
+                isEdited = Int(r, "isEdited") == 1,
+                CreatedAt = Timestamp(r, "CreatedAt"),
+                UpdatedAt = Timestamp(r, "UpdatedAt"),
             });
 
             await Load(db, db.issueLabels, seedDir, r => new IssueLabels
@@ -206,6 +219,9 @@ namespace Purintify_Backend.Api.Data
             var v = Str(row, key);
             return v is null ? null : DateOnly.Parse(v, CultureInfo.InvariantCulture);
         }
+
+        private static DateTime Timestamp(Dictionary<string, string> row, string key) =>
+            DateTime.Parse(Str(row, key)!, CultureInfo.InvariantCulture);
 
         private static TEnum ParseEnum<TEnum>(string value) where TEnum : struct, Enum =>
             Enum.Parse<TEnum>(value, ignoreCase: true);

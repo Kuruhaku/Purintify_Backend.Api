@@ -2,4 +2,9 @@ Id	Email	Username	PasswordHash	DisplayName	ImageUrl	IsActive	CreatedAt	UpdatedAt
 1	ada.reyes@purintify.io	ada.reyes	hash_1	Ada Reyes	(null)	1	2026-07-05	2026-08-03	#EF4444
 2	ben.cruz@purintify.io	ben.cruz	hash_2	Ben Cruz	(null)	1	2026-07-05	2026-08-03	#F97316
 3	chloe.tan@purintify.io	chloe.tan	hash_3	Chloe Tan	(null)	1	2026-07-05	2026-08-03	#EAB308
-4	john.doe@purintify.io	john.doe	AQAAAAIAAYagAAAAEIvuWLpMKxzsfGtMqKH6N3wU+XaHdQhJL5FCZ5NrDxVQ2/kcuBYFcasdeNkS6lmd0w==	John Doe		1	2026-08-18	0001-01-01	#ADD8E6
+4	john.doe@purintify.io	john.doe	AQAAAAIAAYagAAAAEIvuWLpMKxzsfGtMqKH6N3wU+XaHdQhJL5FCZ5NrDxVQ2/kcuBYFcasdeNkS6lmd0w==	John Doe	(null)	1	2026-08-18	0001-01-01	#14B8A6
+5	miguel@purintify.io	miguel.doe	AQAAAAIAAYagAAAAEHQbr0b2yDoI1R9SdZKzqdyoSpBP5VrQlriqrXiD+WBC+uBjcKe9O4xJVmwH7iY1tQ==	Miguel Doe	(null)	1	2026-09-17	0001-01-01	#243e66
+7	fred@purintify.io	fred.wong	AQAAAAIAAYagAAAAEARNMLBM5d1KGGObFzuWKkwAnsyQBbLRzD93H6VqS8n/xn6Oj0u7kmtcOnnDlWArQg==	Fred Wong	(null)	1	2026-09-17	0001-01-01	#415129
+8	jake@purintify.io	jake.park	AQAAAAIAAYagAAAAEBlhOsXmGY723igxgTORIU3dGxwk5lc7eS3cAOrc6Wuiigjp2DylnKpyL24hd425zg==	Jake Park	(null)	1	2026-09-17	0001-01-01	#09282f
+9	KuruDoe@gmail.com	KuruKuru	AQAAAAIAAYagAAAAEBo9N5Da0WxbfJbVbsB47exM5TS4WYeHlt+FEYV/YPrRu+kNw26HPm7d37bgTczuEA==	KuruKuru	(null)	1	2026-10-07	0001-01-01	#8B5CF6
+10	KMNZ@purintify.io	KMNZ	AQAAAAIAAYagAAAAENaurPlM0CRWtIM9EWpeDEm8tmNl6m27+ABRN9DE4mtFMdtCJr9vOrpvYjYXFoUCLA==	KMNZ	(null)	1	2026-10-12	0001-01-01	#90EE90

@@ -1,4 +1,6 @@
 Id	BoardType	CreatedAt	Name	ProjectId
-1	scrum	2026-07-05	ENG Scrum Board	1
+1	Sprint	2026-07-05	ENG Scrum Board	1
 2	scrum	2026-08-20	PUR Scrum Board	2
 3	scrum	2026-08-20	ENG Backend Scrum	1
+4	Scrum	2026-10-12	FOR Scrum Board	3
+5	Sprint	2026-10-12	DEC Scrum Board	3

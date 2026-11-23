@@ -1,3 +1,4 @@
 Id	ProjectKey	Name	Description	ProjectType	LeadId	OwnerId	CreatedAt	UpdatedAt
 1	ENG	Engineering Platform	Core platform and API work	scrum	1	1	2026-07-05	2026-08-03
 2	PUR	Purintify Core	Main product backend	Sprint	1	1	2026-08-20	2026-08-20
+3	FOR	Frontend Core	Main product backend and API work	Scrum	5	4	2026-09-28	0001-01-01

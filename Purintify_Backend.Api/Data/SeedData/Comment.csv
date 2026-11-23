@@ -1,0 +1,18 @@
+Id	AuthorId	Body	CreatedAt	IssueId	ParentId	UpdatedAt	isEdited
+1	2	Kicking this off — breaking it into login flow, password reset, and JWT endpoint as separate stories.	2026-07-02 09:14:00	1	(null)	2026-07-02 09:14:00	0
+2	3	First pass on the mockups is in Figma, link in the description. Open to feedback on the error state.	2026-07-06 14:02:00	3	(null)	2026-07-06 14:02:00	0
+3	1	Went with HMAC-SHA256 for signing per our earlier discussion. Token expiry set to 2 hours.	2026-07-08 10:47:00	4	(null)	2026-07-11 16:20:00	1
+4	1	Reset flow works end to end now, but we should rate limit the request-reset endpoint before this ships.	2026-07-18 11:33:00	6	(null)	2026-07-18 11:33:00	0
+5	1	Scoping this epic — in-app bell icon, email digest, and push are the three channels we are covering.	2026-08-02 08:55:00	9	(null)	2026-08-02 08:55:00	0
+6	2	Pagination is done with cursor-based paging since offset was getting slow past a few hundred rows.	2026-08-10 15:41:00	12	(null)	2026-08-10 15:41:00	0
+7	4	Reproduced this — looks like the assignment event listener is registered twice on hot reload. Confirmed the fix.	2026-08-09 13:05:00	16	(null)	2026-08-10 09:18:00	1
+8	1	Root cause confirmed: duplicate subscription in the event bus setup, same as ENG-16. Patch incoming.	2026-08-11 10:02:00	17	(null)	2026-08-11 10:02:00	0
+9	3	CI now runs unit + integration tests on every PR, blocks merge on failure. Added a status badge to the README too.	2026-07-11 17:26:00	19	(null)	2026-07-11 17:26:00	0
+10	1	This is a P0 for checkout — reproduced by clearing the cart mid-session then hitting pay. Fix is a null check plus a redirect to cart if empty.	2026-09-23 21:09:00	23	(null)	2026-09-23 21:09:00	0
+11	4	Confirmed the fix works locally — tokens now expire correctly at the 2 hour mark. Ready for review.	2026-09-24 10:01:35.8256211	11	(null)	2026-09-24 10:01:35.8256433	0
+12	4	Confirmed the fix works locally — tokens now expire correctly at the 2 hour mark. Ready for review.	2026-09-25 10:23:16.9764635	11	(null)	2026-09-25 10:23:16.976488	0
+13	4	Hoping that this epic is align with the subtasks	2026-09-25 10:37:19.8905943	9	(null)	2026-09-25 10:37:19.8905944	0
+14	4	Working on the Notifications Overhaul. I'm reviewing the current email and in-app notification flow first, then I'll group the events (assignments, mentions, status changes) so users can choose which ones they get. Will post a short design summary here before I begin implementation.	2026-10-12 07:14:02.9579793	9	(null)	2026-10-12 07:16:58.6189846	1
+15	4	Confirm the test is now working and no more merge failure.	2026-10-17 09:25:18.9305037	19	9	2026-10-20 07:10:49.2971824	1
+16	4	Testing if the CI pipeline comment for this issue is working fine?	2026-10-19 08:32:53.7760784	19	(null)	2026-10-19 08:32:53.7761159	0
+17	4	This issue will consider be done.	2026-10-19 08:34:39.0586174	19	9	2026-10-19 08:34:39.0586175	0
