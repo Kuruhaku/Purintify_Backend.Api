@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.IdentityModel.Tokens.Experimental;
+
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Data;
 using Purintify_Backend.Api.Models;
@@ -13,8 +14,10 @@ using System.Text;
 
 
 var builder = WebApplication.CreateBuilder(args);
-var connString = "Data Source=Purintify.db";
-builder.Services.AddSqlite<PurintifyContext>(connString);
+var connString = "Data Source=Purintify.db;Default Timeout=10";
+builder.Services.AddDbContextPool<PurintifyContext>(o => o.UseSqlite(connString));
+builder.Services.AddHybridCache();
+builder.Services.AddResponseCompression();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IBoardService, BoardService>();
 
@@ -54,6 +57,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<PurintifyContext>();
+    await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
+    await CsvSeeder.SeedAsync(db, app.Environment.ContentRootPath);
+}
 
 app.MigrateDb();
 
@@ -68,6 +78,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+app.UseResponseCompression();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();

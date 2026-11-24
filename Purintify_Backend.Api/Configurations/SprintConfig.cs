@@ -9,6 +9,8 @@ namespace Purintify_Backend.Api.Configurations
         public void Configure(EntityTypeBuilder<Sprints> builder)
         {
             builder.ToTable("sprints");
+            builder.HasIndex(s => new { s.BoardId, s.State });
+
             builder.HasKey(s => s.Id);
             builder.Property(s => s.Name).HasMaxLength(255).IsRequired();
             builder.Property(s => s.State).HasMaxLength(20).IsRequired();

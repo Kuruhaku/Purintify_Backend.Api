@@ -167,13 +167,16 @@ namespace Purintify_Backend.Api.Data.Migrations
 
                     b.HasIndex("ParentId");
 
-                    b.HasIndex("ProjectId");
-
                     b.HasIndex("ReporterId");
 
                     b.HasIndex("SprintId");
 
                     b.HasIndex("TeamId");
+
+                    b.HasIndex("ProjectId", "IssueKey")
+                        .IsUnique();
+
+                    b.HasIndex("ProjectId", "IssueType", "SprintId");
 
                     b.ToTable("issues", (string)null);
                 });
@@ -367,7 +370,7 @@ namespace Purintify_Backend.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BoardId");
+                    b.HasIndex("BoardId", "State");
 
                     b.ToTable("sprints", (string)null);
                 });

@@ -12,6 +12,11 @@ namespace Purintify_Backend.Api.Configurations
             builder.HasKey(i => i.Id);
 
             builder.HasIndex(i => i.IssueKey).IsUnique();
+            builder.HasIndex(i => new { i.ProjectId, i.IssueKey }).IsUnique();
+            builder.HasIndex(i => i.SprintId);
+            builder.HasIndex(i => new { i.ProjectId, i.IssueType, i.SprintId });
+            builder.HasIndex(i => i.ParentId);
+
             builder.Property(i => i.IssueKey).HasMaxLength(30).IsRequired();
             builder.Property(i => i.Title).HasMaxLength(500).IsRequired();
             builder.Property(i => i.StoryPoints).HasColumnType("decimal(5,1)");
