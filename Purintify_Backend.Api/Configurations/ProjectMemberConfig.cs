@@ -12,6 +12,7 @@ namespace Purintify_Backend.Api.Configurations
             builder.HasKey(pm => pm.Id);
 
             builder.HasIndex(pm => new { pm.ProjectId, pm.UserId }).IsUnique();
+            builder.HasIndex(pm => new { pm.ProjectId, pm.Role });
 
             builder.Property(pm => pm.Role).HasConversion<string>().HasMaxLength(20);
 

@@ -331,6 +331,8 @@ namespace Purintify_Backend.Api.Data.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("ProjectId", "Role");
+
                     b.HasIndex("ProjectId", "UserId")
                         .IsUnique();
 
@@ -437,6 +439,8 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DisplayName");
 
                     b.HasIndex("Email")
                         .IsUnique();

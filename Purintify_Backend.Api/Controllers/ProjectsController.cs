@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Purintify_Backend.Api.Contexts;
 using Purintify_Backend.Api.Dtos;
 using Purintify_Backend.Api.Models;
-using Purintify_Backend.Api.Services.Board;
+using Purintify_Backend.Api.Services.Common;
 using Purintify_Backend.Api.Services.Extension;
 using Purintify_Backend.Api.Services.Projects;
 
@@ -13,55 +13,35 @@ namespace Purintify_Backend.Api.Controllers
     [ApiController]
     [Authorize]
     [Route("api/[controller]")]
-    public class ProjectsController(PurintifyContext dbContext, IBoardService boards) : ControllerBase
+    public class ProjectsController(PurintifyContext dbContext, IProjectQueries queries) : ControllerBase
     {
         [HttpGet]
-        public async Task<IActionResult> GetProjects()
+        public async Task<IActionResult> GetProjects([FromQuery] int page = 1, [FromQuery] int pageSize = 50)
         {
-            var userId = User.GetUserId();
+            var (p, size) = Paging.Normalize(page, pageSize);
+            var result = await queries.GetUserProjectsAsync(User.GetUserId(), p, size);
 
-            var projects = await dbContext.projects.AsNoTracking()
-                .Include(p => p.Boards)
-                .Where(p => dbContext.projectMembers.Any(m => m.ProjectId == p.Id && m.UserId == userId))
-                .Select(p => new ProjectDto(
-                    p.Id,
-                    p.ProjectKey,
-                    p.Name,
-                    p.Boards.Select(b => new BoardSummaryDto(b.Id, b.Name)).ToList(),
-                    dbContext.projectMembers
-                    .Where(m => m.ProjectId == p.Id && m.UserId == userId)
-                    .Select(m => m.Role)
-                    .First()
-
-                ))
-                .ToListAsync();
-
-            return Ok(projects);
+            Response.Headers["X-Total-Count"] = result.Total.ToString();
+            return Ok(result.Items);
         }
 
         [HttpGet("{projectId}")]
-        public async Task<IActionResult> GetSpecificProject(int projectId, IProjectAccessService access) {
-            if (await access.GetRoleAsync(projectId, User.GetUserId()) is null) return Forbid();
-
-            var project = await dbContext.projects.AsNoTracking()
-                .Where(p => p.Id == projectId)
-                .Select(p => new ShowProjectDto(
-                    p.Id,
-                    p.ProjectKey,
-                    p.Name,
-                    p.Description,
-                    p.ProjectType,
-                    p.LeadId,
-                    p.OwnerId,
-                    p.CreatedAt
-                )).FirstOrDefaultAsync();
-
+        [RequireProjectRole(ProjectRole.Viewer)]
+        public async Task<IActionResult> GetSpecificProject(int projectId)
+        {
+            var project = await queries.GetProjectAsync(projectId);
             return project is null ? NotFound($"Project {projectId} not found.") : Ok(project);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateProject(CreateProjectDto newProject)
         {
+            if (await dbContext.projects.AnyAsync(p => p.ProjectKey == newProject.ProjectKey))
+                return Conflict("Project key is already in use.");
+
+            var userId = User.GetUserId();
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
             var project = new Project
             {
                 ProjectKey = newProject.ProjectKey,
@@ -69,30 +49,31 @@ namespace Purintify_Backend.Api.Controllers
                 Description = newProject.Description,
                 ProjectType = newProject.ProjectType,
                 LeadId = newProject.LeadId,
-                OwnerId = User.GetUserId(),
-                CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow)
+                OwnerId = userId,
+                CreatedAt = today,
+                Members = { new ProjectMember { UserId = userId, TeamId = null, Role = ProjectRole.Admin, JoinedAt = today } }
             };
 
-            dbContext.projects.Add(project);
-            await dbContext.SaveChangesAsync();
-
-            dbContext.projectMembers.Add(new ProjectMember
+            try
             {
-                ProjectId = project.Id,
-                UserId = User.GetUserId(),
-                TeamId = null,
-                Role = ProjectRole.Admin
-            });
-            await dbContext.SaveChangesAsync();
+                dbContext.projects.Add(project);
+                await dbContext.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict("Project could not be created. The key may already be in use.");
+            }
+
+            await queries.InvalidateProjectListsAsync();
 
             var response = new ShowProjectDto(
-                project.Id,
-                project.ProjectKey,
-                project.Name,
+                project.Id, 
+                project.ProjectKey, 
+                project.Name, 
                 project.Description,
-                project.ProjectType,
-                project.LeadId,
-                project.OwnerId,
+                project.ProjectType, 
+                project.LeadId, 
+                project.OwnerId, 
                 project.CreatedAt
             );
 
@@ -100,43 +81,36 @@ namespace Purintify_Backend.Api.Controllers
         }
 
         [HttpPut("{projectId}")]
+        [RequireProjectRole(ProjectRole.Admin)]
         public async Task<IActionResult> UpdateSpecificProject(int projectId, UpdateProjectDto updateProject)
         {
-            var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-            if (project is null)
-            {
-                return NotFound($"Project {projectId} is not exists in the database");
-            }
+            var rows = await dbContext.projects
+                .Where(p => p.Id == projectId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.Name, updateProject.Name)
+                    .SetProperty(p => p.Description, updateProject.Description)
+                    .SetProperty(p => p.ProjectType, updateProject.ProjectType)
+                    .SetProperty(p => p.UpdatedAt, today));
 
-            project.Name = updateProject.Name;
-            project.Description = updateProject.Description;
-            project.ProjectType = updateProject.ProjectType;
-            project.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
+            if (rows == 0) return NotFound($"Project {projectId} does not exist.");
 
-            await dbContext.SaveChangesAsync();
+            await queries.InvalidateProjectAsync(projectId);
+            await queries.InvalidateProjectListsAsync();
             return NoContent();
         }
 
         // Maybe put something a safety net if deleted.
         [HttpDelete("{projectId}")]
-        public async Task<IActionResult> DeleteSpecificProject(int projectId, IProjectAccessService access)
+        [RequireProjectRole(ProjectRole.Admin)]
+        public async Task<IActionResult> DeleteSpecificProject(int projectId)
         {
-            var role = await access.GetRoleAsync(projectId, User.GetUserId());
-            if (role != ProjectRole.Admin)
-            {
-                return Forbid();
-            }
+            var rows = await dbContext.projects.Where(p => p.Id == projectId).ExecuteDeleteAsync();
+            if (rows == 0) return NotFound($"Project {projectId} does not exist.");
 
-            var project = await dbContext.projects.FirstOrDefaultAsync(p => p.Id == projectId);
-
-            if (project is null)
-            {
-                return NotFound($"Project {projectId} is not exists in the database");
-            }
-
-            dbContext.projects.Remove(project);
-            await dbContext.SaveChangesAsync();
+            await queries.InvalidateProjectAsync(projectId);
+            await queries.InvalidateProjectListsAsync();
             return NoContent();
         }
     }
