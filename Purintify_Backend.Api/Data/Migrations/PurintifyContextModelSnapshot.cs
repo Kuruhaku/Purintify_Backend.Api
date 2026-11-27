@@ -160,8 +160,6 @@ namespace Purintify_Backend.Api.Data.Migrations
 
                     b.HasIndex("AssigneeId");
 
-                    b.HasIndex("BoardId");
-
                     b.HasIndex("IssueKey")
                         .IsUnique();
 
@@ -172,6 +170,8 @@ namespace Purintify_Backend.Api.Data.Migrations
                     b.HasIndex("SprintId");
 
                     b.HasIndex("TeamId");
+
+                    b.HasIndex("BoardId", "SprintId");
 
                     b.HasIndex("ProjectId", "IssueKey")
                         .IsUnique();
@@ -371,6 +371,13 @@ namespace Purintify_Backend.Api.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BoardId")
+                        .IsUnique()
+                        .HasFilter("\"State\" = 'active'");
+
+                    b.HasIndex("BoardId", "Name")
+                        .IsUnique();
 
                     b.HasIndex("BoardId", "State");
 

@@ -16,6 +16,7 @@ namespace Purintify_Backend.Api.Configurations
             builder.HasIndex(i => i.SprintId);
             builder.HasIndex(i => new { i.ProjectId, i.IssueType, i.SprintId });
             builder.HasIndex(i => i.ParentId);
+            builder.HasIndex(i => new { i.BoardId, i.SprintId });
 
             builder.Property(i => i.IssueKey).HasMaxLength(30).IsRequired();
             builder.Property(i => i.Title).HasMaxLength(500).IsRequired();

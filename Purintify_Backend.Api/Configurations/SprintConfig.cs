@@ -10,6 +10,8 @@ namespace Purintify_Backend.Api.Configurations
         {
             builder.ToTable("sprints");
             builder.HasIndex(s => new { s.BoardId, s.State });
+            builder.HasIndex(s => new { s.BoardId, s.Name }).IsUnique();
+            builder.HasIndex(s => s.BoardId).IsUnique().HasFilter("\"State\" = 'active'");   
 
             builder.HasKey(s => s.Id);
             builder.Property(s => s.Name).HasMaxLength(255).IsRequired();

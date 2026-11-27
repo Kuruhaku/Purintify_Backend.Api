@@ -23,6 +23,7 @@ builder.Services.AddResponseCompression();
 builder.Services.AddScoped<IProjectQueries, ProjectQueries>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IBoardService, BoardService>();
+builder.Services.AddScoped<IBacklogService, BacklogService>();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter())); ;

@@ -14,6 +14,7 @@ public static class CacheTags
     public const string ProjectLists = "project-lists";
     public static string Project(int projectId) => $"project:{projectId}";
     public static string User(int userId) => $"user:{userId}";
+    public static string Board(int boardId) => $"board:{boardId}";
 }
 
 public static class CacheOptions
