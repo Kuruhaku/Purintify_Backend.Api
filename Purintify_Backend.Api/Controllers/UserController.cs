@@ -50,9 +50,9 @@ namespace Purintify_Backend.Api.Controllers
 
             var users = await dbContext.users.AsNoTracking()
                 .Where(u => u.IsActive && (
-                    EF.Functions.Like(u.DisplayName, $"%{escaped}%", "\\") ||
-                    EF.Functions.Like(u.Username, $"{escaped}%", "\\") ||
-                    EF.Functions.Like(u.Email, $"{escaped}%", "\\")))
+                    EF.Functions.ILike(u.DisplayName, $"%{escaped}%", "\\") ||
+                    EF.Functions.ILike(u.Username, $"{escaped}%", "\\") ||
+                    EF.Functions.ILike(u.Email, $"{escaped}%", "\\")))
                 .OrderBy(u => u.DisplayName)
                 .Take(take)
                 .Select(u => new UserSummaryDto(u.Id, u.DisplayName, u.AvatarColor))

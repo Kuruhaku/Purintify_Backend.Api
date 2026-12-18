@@ -12,7 +12,7 @@
 
         public required string ProjectType { get; set; }
 
-        public required int LeadId { get; set; }
+        public required int? LeadId { get; set; }
 
         public required int OwnerId { get; set; }
 

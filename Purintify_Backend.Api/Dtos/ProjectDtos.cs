@@ -13,18 +13,18 @@ public record ProjectDto(
 public record CreateProjectDto(
     string ProjectKey,
     string Name,
-    string Description,
+    string? Description,
     string ProjectType,
-    int LeadId
+    int? LeadId
 );
 
 public record ShowProjectDto(
     int Id,
     string ProjectKey,
     string Name,
-    string Description,
+    string? Description,
     string ProjectType,
-    int LeadId,
+    int? LeadId,
     int OwnerId,
     DateOnly CreatedAt
 );

@@ -51,7 +51,7 @@ public record ShowSprintDto(
     int Id,
     int BoardId,
     string Name,
-    string Goal,
+    string? Goal,
     string State,
     DateOnly? StartDate,
     DateOnly? EndDate,

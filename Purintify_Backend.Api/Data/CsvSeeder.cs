@@ -7,12 +7,20 @@ namespace Purintify_Backend.Api.Data
 {
     public static class CsvSeeder
     {
+        private static readonly string[] SequenceTables =
+        [
+            "users", "projects", "project_members", "teams", "boards", "sprints",
+            "labels", "issues", "comments", "issue_history", "worklogs"
+        ];
+
         public static async Task SeedAsync(PurintifyContext db, string contentRootPath)
         {
             if (await db.users.AnyAsync())
                 return;
 
             var seedDir = Path.Combine(contentRootPath, "Data", "SeedData");
+
+            await using var tx = await db.Database.BeginTransactionAsync();
 
             await Load(db, db.users, seedDir, r => new User
             {
@@ -150,6 +158,23 @@ namespace Purintify_Backend.Api.Data
                 StartedAt = Date(r, "StartedAt"),
                 Comment = Str(r, "Comment"),
             });
+
+            await ResetSequencesAsync(db);
+            await tx.CommitAsync();
+        }
+
+
+        private static async Task ResetSequencesAsync(PurintifyContext db)
+        {
+            if (!db.Database.IsNpgsql()) return;
+
+            foreach (var table in SequenceTables)
+            {
+#pragma warning disable EF1002 
+                await db.Database.ExecuteSqlRawAsync(
+                    $"SELECT setval(pg_get_serial_sequence('\"{table}\"', 'Id'), COALESCE(MAX(\"Id\"), 0) + 1, false) FROM \"{table}\"");
+#pragma warning restore EF1002
+            }
         }
 
         private static async Task Load<T>(
@@ -221,7 +246,9 @@ namespace Purintify_Backend.Api.Data
         }
 
         private static DateTime Timestamp(Dictionary<string, string> row, string key) =>
-            DateTime.Parse(Str(row, key)!, CultureInfo.InvariantCulture);
+            DateTime.SpecifyKind(
+                DateTime.Parse(Str(row, key)!, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal),
+                DateTimeKind.Utc);
 
         private static TEnum ParseEnum<TEnum>(string value) where TEnum : struct, Enum =>
             Enum.Parse<TEnum>(value, ignoreCase: true);
