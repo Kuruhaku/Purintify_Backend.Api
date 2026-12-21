@@ -17,10 +17,6 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---- CONFIG (fail fast) ----
-// Set either ConnectionStrings:Default or DATABASE_URL (the Neon connection string works as-is).
-// Local dev: dotnet user-secrets set "ConnectionStrings:Default" "<neon connection string>"
-// Hosting:   environment variable ConnectionStrings__Default or DATABASE_URL
 var rawConnString = builder.Configuration.GetConnectionString("Default")
     ?? builder.Configuration["DATABASE_URL"]
     ?? throw new InvalidOperationException(
@@ -30,8 +26,6 @@ var jwtSecret = builder.Configuration["Jwt:Secret"];
 if (string.IsNullOrWhiteSpace(jwtSecret))
     throw new InvalidOperationException("Missing Jwt:Secret. Set it via user-secrets or an environment variable (Jwt__Secret).");
 
-// NOTE: do not enable EnableRetryOnFailure here. Controllers use BeginTransactionAsync,
-// which is not supported together with a retrying execution strategy.
 builder.Services.AddDbContextPool<PurintifyContext>(o =>
     o.UseNpgsql(NpgsqlConnectionString.From(rawConnString)));
 
@@ -86,7 +80,11 @@ builder.Services.AddRateLimiter(o =>
 
 // LOAD BALANCER
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
-    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+});
 
 var app = builder.Build();
 
